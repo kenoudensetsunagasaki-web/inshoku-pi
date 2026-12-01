@@ -148,7 +148,6 @@
         .map((line) => line.trim())
         .filter(Boolean),
       note: document.getElementById("note").value.trim(),
-      contact: document.getElementById("contact").value.trim(),
       source: "user_submitted",
     };
 
