@@ -5,7 +5,7 @@ const db = require("../db");
 const PI_API_BASE = "https://api.minepi.com/v2";
 const PI_API_KEY = process.env.PI_API_KEY || "";
 
-const LISTING_PERIOD_DAYS = 180; // 6 months
+const LISTING_PERIOD_DAYS = 30; // 1π = 30日(表記「1π/月」と一致させる)
 const SPONSOR_PERIOD_DAYS = 30;
 
 // Prices are fixed here, on the server. The amount the browser passes to
