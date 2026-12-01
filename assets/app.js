@@ -374,9 +374,6 @@
       .then((res) => res.json())
       .then((full) => {
            const hoursHtml = `<div class="detail-row"><strong>${t("hours")}</strong>${full.hours ? escapeHtml(full.hours) : `<span style="color:var(--text-faint);">${t("noHours")}</span>`}</div>`;
-        const websiteHtml = full.website
-          ? `<div class="detail-row">${escapeHtml(full.website)}</div>`
-          : "";
         const menuItems = full.menu_highlights || [];
         const menuHtml = `<div class="detail-row"><strong>${t("menuHighlightsShort")}</strong>${
           menuItems.length
@@ -399,7 +396,6 @@
 
                detailEl.innerHTML = `
           ${hoursHtml}
-          ${websiteHtml}
           ${menuHtml}
           <div class="detail-row"><strong>${t("reviews")} (${full.rating_count || 0})</strong></div>
           ${reviewListHtml}
@@ -414,6 +410,8 @@
             <div class="status-msg" data-role="reviewStatus"></div>
           </div>
         `;
+
+        if (window.PiPhotos) window.PiPhotos.renderGallery(detailEl, r.id);
 
         let selectedStars = 0;
         const starBtns = [...detailEl.querySelectorAll('[data-role="starPicker"] button')];
