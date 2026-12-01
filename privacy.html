@@ -29,7 +29,8 @@
       <ul>
         <li><strong>位置情報</strong>：現在地から近くの店舗を検索する機能のために、ブラウザの位置情報機能を通じて取得します。検索のためにサーバーへ送信されますが、個人を特定する情報と紐づけて保存することはありません。</li>
         <li><strong>Piアカウント情報</strong>：「Piでサインイン」を行った場合、Pi Network SDKを通じてPiのユーザー名（username）を取得します。店舗登録や決済（listing）を行う場合は、決済（payments）に関する情報も取り扱います。認証・決済処理自体はPi Network社のプラットフォーム上で行われます。</li>
-               <li><strong>店舗登録情報</strong>：店舗を登録する場合、店舗名、住所、電話番号（任意）、ウェブサイト（任意）、料理ジャンル、営業時間、おすすめメニュー、対応する決済通貨、位置座標、および登録者のPiユーザー名を取得します。</li>
+               <li><strong>店舗登録情報</strong>：店舗を登録する場合、店舗名、住所、電話番号（任意）、料理ジャンル、営業時間、おすすめメニュー、対応する決済通貨、位置座標、および登録者のPiユーザー名を取得します。</li>
+        <li><strong>店舗の写真</strong>：店舗の外観・店内・料理などの写真を登録できます。写真は位置情報などのメタデータを除去したうえで保存され、不適切な内容（人の顔、QRコードやURL、店舗と無関係な画像など）が含まれていないかを、Anthropic社のAI（Claude）で自動確認します。この確認のため、写真はAnthropic社のAPIへ送信されます。問題のない写真のみ公開され、不適切と判断された写真は削除されます。確認ができない場合、その写真は確認が完了するまで公開されません。登録者はご自身の写真をいつでも削除できます。</li>
         <li><strong>情報提供（タレコミ）</strong>：Pi・暗号資産で支払える店舗の情報をご提供いただく際、確認した決済方法、メモ（いずれも任意）を取得することがあります。サインインは不要で、匿名でのご提供も可能です。</li>
         <li><strong>口コミ・評価</strong>：評価（★1〜5）、コメント、お名前（いずれも任意、匿名可）を取得します。サインインは不要です。</li>
         <li><strong>利用状況の統計</strong>：店舗の検索結果への表示回数、「地図で見る」の利用回数などを、店舗単位の統計情報として記録します。これらは個々の利用者を特定するものではありません。</li>
@@ -49,6 +50,7 @@
       <ul>
         <li><strong>Pi Network</strong>：サインイン認証および決済処理のため（sdk.minepi.com / api.minepi.com）。</li>
         <li><strong>OpenStreetMapおよびCoinmap</strong>：地図の表示、住所から座標への変換（Nominatim）、および公開されている店舗データの取り込みのため。</li>
+        <li><strong>Anthropic</strong>：アップロードされた店舗写真の自動確認のため（api.anthropic.com）。</li>
         <li><strong>Render</strong>：本サービスのホスティング（サーバー運用）のため。</li>
       </ul>
 
@@ -84,7 +86,8 @@
       <ul>
         <li><strong>Location data</strong>: used to search for nearby venues via your browser's geolocation feature. It is sent to our server to run the search but is not stored in a way that identifies you personally.</li>
         <li><strong>Pi account information</strong>: if you sign in with Pi, we receive your Pi username via the Pi Network SDK. Registering or paying for a listing also involves the payments scope; authentication and payment processing themselves are handled by Pi Network's own platform.</li>
-               <li><strong>Business registration information</strong>: when you register a business, we collect the business name, address, phone number (optional), website (optional), cuisine type, opening hours, menu highlights, accepted currencies, coordinates, and the Pi username of the person who registered it.</li>
+               <li><strong>Business registration information</strong>: when you register a business, we collect the business name, address, phone number (optional), cuisine type, opening hours, menu highlights, accepted currencies, coordinates, and the Pi username of the person who registered it.</li>
+        <li><strong>Store photos</strong>: you can upload photos of the exterior, interior, and dishes. Photos are stored with location and other metadata removed, and are automatically checked by Anthropic's AI (Claude) for unsuitable content (such as identifiable faces, QR codes or URLs, or images unrelated to the store). For this check, photos are sent to Anthropic's API. Only suitable photos are published, and unsuitable photos are deleted. If a photo cannot be checked, it stays unpublished until the check is completed. You can delete your own photos at any time.</li>
         <li><strong>Tips</strong>: when you submit a tip about a venue that accepts Pi/crypto, we may collect the payment methods observed and an optional note. No sign-in is required, and tips can be submitted anonymously.</li>
         <li><strong>Reviews</strong>: a star rating (1–5), an optional comment, and an optional name (anonymous is fine). No sign-in required.</li>
         <li><strong>Usage statistics</strong>: search impressions and "show on map" clicks are recorded per listing as aggregate statistics; they do not identify individual visitors.</li>
@@ -104,6 +107,7 @@
       <ul>
         <li><strong>Pi Network</strong> — for sign-in and payment processing (sdk.minepi.com / api.minepi.com).</li>
         <li><strong>OpenStreetMap and Coinmap</strong> — for map rendering, converting addresses to coordinates (Nominatim), and importing publicly available venue data.</li>
+        <li><strong>Anthropic</strong> — for automated review of uploaded store photos (api.anthropic.com).</li>
         <li><strong>Render</strong> — our hosting provider.</li>
       </ul>
 
