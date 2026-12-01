@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>マイ店舗 — PiFood & PiDrinks</title>
 <link rel="stylesheet" href="/assets/style.css" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/currencies.js"></script>
@@ -37,7 +37,18 @@
   <div class="legal-links"><a href="/privacy.html">プライバシーポリシー / Privacy</a> · <a href="/terms.html">利用規約 / Terms</a></div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* If the map library fails to load, keep the page usable: the map is optional. */
+if (typeof L === "undefined") {
+  var __chain = {};
+  var __noop = function () { return __chain; };
+  __chain.setView = __noop; __chain.addTo = __noop; __chain.on = __noop; __chain.setLatLng = __noop;
+  __chain.getLatLng = function () { return { lat: 0, lng: 0 }; };
+  window.L = { map: __noop, tileLayer: __noop, marker: __noop };
+  window.__mapMissing = true;
+}
+</script>
 <script src="/assets/mystore.js"></script>
 <script src="/assets/sw-register.js"></script>
 </body>
