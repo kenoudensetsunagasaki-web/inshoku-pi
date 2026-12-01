@@ -255,7 +255,7 @@ router.post("/:restaurantId", express.raw({ type: "image/jpeg", limit: MAX_BYTES
       created_at: new Date().toISOString(),
     });
     const result = await runModeration(id);
-    res.status(201).json({ id, status: result ? result.status : "pending" });
+    res.status(201).json({ id, status: result ? result.status : "pending", reason: result && result.ai_reason ? result.ai_reason : "", pending_reason: result && result.pending_reason ? result.pending_reason : "" });
   } catch (err) {
     console.error("photo upload error:", err.message);
     res.status(502).json({ error: "upload failed" });
@@ -284,10 +284,10 @@ router.get("/mine/:restaurantId", async (req, res) => {
     if (!username) return res.status(401).json({ error: "invalid Pi session" });
     const c = await col();
     const list = await c
-      .find({ restaurant_id: req.params.restaurantId, owner: username }, { projection: { id: 1, status: 1, pending_reason: 1, created_at: 1 } })
+      .find({ restaurant_id: req.params.restaurantId, owner: username }, { projection: { id: 1, status: 1, pending_reason: 1, ai_reason: 1, created_at: 1 } })
       .sort({ created_at: 1 })
       .toArray();
-    res.json({ photos: list.map((p) => ({ id: p.id, status: p.status })) });
+    res.json({ photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
   } catch (err) {
     res.status(502).json({ error: "failed" });
   }
