@@ -4,13 +4,15 @@
 // network-first-with-cache-fallback for API calls (so a stale list of
 // restaurants beats a blank screen when offline, but fresh data is used
 // whenever the network is actually available).
-const CACHE_VERSION = "inshoku-pi-v2";
+const CACHE_VERSION = "inshoku-pi-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/register.html",
   "/submit.html",
   "/mystore.html",
+  "/privacy.html",
+  "/terms.html",
   "/assets/style.css",
   "/assets/i18n.js",
   "/assets/currencies.js",
