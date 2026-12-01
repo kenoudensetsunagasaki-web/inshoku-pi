@@ -41,7 +41,7 @@ setInterval(() => {
 // use this.
 function toPublic(r) {
   if (!r) return r;
-  const { email, contact, ...pub } = r;
+  const { email, contact, website, ...pub } = r; // website: 外部リンクは公開しない(Pi Mainnet方針)
   return pub;
 }
 
