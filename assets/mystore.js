@@ -114,8 +114,6 @@
         ${t("myStoreImpressions")}: <strong style="color:var(--text-primary);">${stats.impressions}</strong>
         &nbsp;·&nbsp;
         ${t("myStoreDirectionsClicks")}: <strong style="color:var(--text-primary);">${stats.directions_clicks}</strong>
-        &nbsp;·&nbsp;
-        ${t("myStoreGmapsClicks")}: <strong style="color:var(--text-primary);">${stats.gmaps_clicks}</strong>
       </div>
       <div class="stall-actions">
         ${isFreeCampaignListing ? "" : `<button class="action-btn primary" data-action="renew">${t("myStoreRenew").replace("{fee}", RENEWAL_FEE_PI)}</button>`}
