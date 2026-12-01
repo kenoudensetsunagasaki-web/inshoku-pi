@@ -51,10 +51,6 @@
         <input type="tel" id="phone" />
       </div>
       <div class="field">
-        <label data-i18n="website">ウェブサイト(任意)</label>
-        <input type="url" id="website" placeholder="https://" />
-      </div>
-      <div class="field">
         <label data-i18n="hours">営業時間</label>
         <input type="text" id="hours" data-i18n-placeholder="hoursPlaceholder" />
       </div>
@@ -84,6 +80,7 @@
       <button type="submit" class="submit-btn" id="payBtn" data-i18n="payAndList" disabled>支払って掲載する</button>
       <div class="status-msg" id="statusMsg"></div>
     </form>
+    <div id="photoStep" style="display:none;margin-top:16px;"></div>
   </div>
 
   <nav class="bottom-nav">
@@ -107,7 +104,8 @@ if (typeof L === "undefined") {
   window.__mapMissing = true;
 }
 </script>
-<script src="/assets/register.js"></script>
+<script src="/assets/photos.js"></script>
+  <script src="/assets/register.js"></script>
 <script src="/assets/sw-register.js"></script>
 </body>
 </html>
