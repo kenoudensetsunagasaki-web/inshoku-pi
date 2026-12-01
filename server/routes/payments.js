@@ -74,7 +74,7 @@ function sanitizeRestaurant(input) {
     cuisine: cleanString(r.cuisine, 100),
     phone: cleanString(r.phone, 50),
     // Only http(s) links: blocks "javascript:" and similar schemes.
-    website: /^https?:\/\//i.test(website) ? website : "",
+    website: "", // 外部リンクは保存しない(写真で紹介する方針)
     hours: cleanString(r.hours, 300),
     menu_highlights: cleanStringList(r.menu_highlights, 30, 200),
     lat: Number.isFinite(lat) ? lat : null,
