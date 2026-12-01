@@ -142,10 +142,6 @@
           <input type="tel" data-role="editPhone" value="${escapeHtml(r.phone || "")}" />
         </div>
         <div class="field">
-          <label data-i18n="website">${t("website")}</label>
-          <input type="url" data-role="editWebsite" value="${escapeHtml(r.website || "")}" />
-        </div>
-        <div class="field">
           <label data-i18n="hours">${t("hours")}</label>
           <input type="text" data-role="editHours" value="${escapeHtml(r.hours || "")}" placeholder="${t("hoursPlaceholder")}" />
         </div>
@@ -167,6 +163,7 @@
           <div class="stall-meta" data-role="editCoordsPreview" style="margin-top:8px;"></div>
           <div class="stall-meta" style="margin-top:4px;font-size:12px;">${t("mapTapHint")}</div>
         </div>
+        <div data-role="photoBox" style="margin-bottom:12px;"></div>
         <div class="stall-actions">
           <button class="action-btn primary" data-action="saveEdit">${t("myStoreEditSave")}</button>
         </div>
@@ -178,6 +175,7 @@
     `;
 
     // ---- edit panel toggle + Leaflet map (lazy-init, fixed on open) ----
+    if (window.PiPhotos) window.PiPhotos.renderUploader(card.querySelector('[data-role="photoBox"]'), r.id, state.accessToken);
     const editPanel = card.querySelector('[data-role="editPanel"]');
     const mapContainer = card.querySelector('[data-role="editMap"]');
     let editMap = null;
@@ -272,7 +270,6 @@
       const address = card.querySelector('[data-role="editAddress"]').value.trim();
       const cuisine = card.querySelector('[data-role="editCuisine"]').value.trim();
       const phone = card.querySelector('[data-role="editPhone"]').value.trim();
-      const website = card.querySelector('[data-role="editWebsite"]').value.trim();
       const hours = card.querySelector('[data-role="editHours"]').value.trim();
       const menu_highlights = card
         .querySelector('[data-role="editMenu"]')
@@ -292,7 +289,7 @@
         }
       }
 
-      const patch = { name, name_en, address, cuisine, phone, website, hours, menu_highlights, accepted_currencies };
+      const patch = { name, name_en, address, cuisine, phone, hours, menu_highlights, accepted_currencies };
       if (editCoords) {
         patch.lat = editCoords.lat;
         patch.lng = editCoords.lng;
