@@ -3,12 +3,12 @@
   "use strict";
 
   var MAX_SIDE = 1280;
-  var MAX_PHOTOS = 8;
+  var MAX_PHOTOS = 10;
 
   var STR = {
     ja: {
       title: "店舗の写真(外観・店内・料理)",
-      hint: "外観・店内・料理の写真を最大8枚まで登録できます。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。",
+      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。",
       choose: "写真を選ぶ(複数可)",
       uploading: "送信中…",
       approved: "公開中",
@@ -19,14 +19,14 @@
       doneApproved: "公開されました",
       donePending: "送信しました。AIの確認が終わると公開されます",
       doneRejected: "この写真は公開できないため削除されました",
-      limit: "写真は最大8枚までです",
+      limit: "写真の上限に達しています(通常4枚、スポンサー掲載中は10枚)",
       failed: "送信に失敗しました",
       noPhotos: "まだ写真がありません",
       alt: "店舗の写真",
     },
     en: {
       title: "Store photos (exterior, interior, dishes)",
-      hint: "You can add up to 8 photos. An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted.",
+      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted.",
       choose: "Choose photos (multiple)",
       uploading: "Uploading…",
       approved: "Published",
@@ -37,7 +37,7 @@
       doneApproved: "Published",
       donePending: "Uploaded. It will be published after the AI check",
       doneRejected: "This photo could not be published and was deleted",
-      limit: "Up to 8 photos",
+      limit: "Photo limit reached (4 normally, 10 while sponsored)",
       failed: "Upload failed",
       noPhotos: "No photos yet",
       alt: "Store photo",
