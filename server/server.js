@@ -54,6 +54,27 @@ try {
 }
 
 // Static frontend (index.html, register.html, submit.html, admin.html, assets/)
+// サーバーのソースコードや設定ファイルを外から読めないようにする(リポジトリ直下を配信しているため)。
+app.use((req, res, next) => {
+  let p;
+  try {
+    p = decodeURIComponent(req.path);
+  } catch (e) {
+    return res.status(404).end();
+  }
+  p = p.replace(/\\/g, "/").replace(/\/+/g, "/").toLowerCase();
+  if (
+    p === "/server" ||
+    p.startsWith("/server/") ||
+    p.startsWith("/node_modules") ||
+    p.includes("/.") ||
+    /^\/(package(-lock)?\.json|render\.yaml|dockerfile|procfile)$/.test(p) ||
+    /\.(md|env|example|log|map)$/.test(p)
+  ) {
+    return res.status(404).end();
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, "..")));
 
 // MongoDB Atlas connection must be ready before we start accepting
