@@ -83,6 +83,7 @@ if (typeof L === "undefined") {
   var __chain = {};
   var __noop = function () { return __chain; };
   __chain.setView = __noop; __chain.addTo = __noop; __chain.on = __noop; __chain.setLatLng = __noop;
+  __chain.removeLayer = __noop; __chain.invalidateSize = __noop; __chain.fitBounds = __noop;
   __chain.getLatLng = function () { return { lat: 0, lng: 0 }; };
   window.L = { map: __noop, tileLayer: __noop, marker: __noop };
   window.__mapMissing = true;
