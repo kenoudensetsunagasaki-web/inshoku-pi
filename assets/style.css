@@ -573,3 +573,6 @@ button {
 .legal-links { text-align: center; padding: 10px 0 4px; font-size: 11px; }
 .legal-links a { color: var(--text-muted); text-decoration: none; margin: 0 4px; }
 .legal-links a:hover { color: var(--accent-mint); }
+
+/* Map credit stays visible, but is plain text: the app does not send users to external sites. */
+.leaflet-control-attribution a { pointer-events: none; color: inherit; text-decoration: none; cursor: default; }
