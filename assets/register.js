@@ -157,6 +157,15 @@
     }
   });
 
+  // 登録完了後に写真アップロード欄を表示する
+  function showPhotoStep(id) {
+    var step = document.getElementById("photoStep");
+    if (!id || !step || !window.PiPhotos || !piAccessToken) return;
+    step.style.display = "block";
+    window.PiPhotos.renderUploader(step, id, piAccessToken);
+    if (step.scrollIntoView) step.scrollIntoView();
+  }
+
   // ---- submit: create payment, then register on completion ----
   document.getElementById("regForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -196,7 +205,6 @@
       address: document.getElementById("address").value.trim(),
       cuisine: document.getElementById("cuisine").value.trim(),
       phone: document.getElementById("phone").value.trim(),
-      website: document.getElementById("website").value.trim(),
       hours: document.getElementById("hours").value.trim(),
       menu_highlights: document
         .getElementById("menuHighlights")
@@ -227,11 +235,12 @@
           if (!r.ok) throw new Error("failed");
           return r.json();
         })
-        .then(() => {
+        .then((data) => {
           showStatus(t("regSuccess"), true);
           payBtn.disabled = false;
           payBtn.textContent = t("payAndListFree");
           document.getElementById("regForm").reset();
+          showPhotoStep(data && data.id);
         })
         .catch(() => {
           showStatus(t("regError"), false);
@@ -263,10 +272,11 @@
               body: JSON.stringify({ paymentId, txid, paymentType: "new_listing", restaurant }),
             })
               .then((r) => r.json())
-              .then(() => {
+              .then((data) => {
                 showStatus(t("regSuccess"), true);
                 payBtn.textContent = t("payAndList");
                 document.getElementById("regForm").reset();
+                showPhotoStep(data && data.id);
               })
               .catch(() => {
                 showStatus(t("regError"), false);
