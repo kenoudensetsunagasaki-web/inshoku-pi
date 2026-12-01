@@ -44,6 +44,15 @@ app.use("/api/admin", adminRoutes);
 // Test-only A2U payout (404 unless A2U_TEST_ENABLED=true). See routes/a2u.js.
 app.use("/api/a2u", a2uRoutes);
 
+// 店舗写真(AI自動チェック付き)。読み込みに失敗してもアプリ本体は止めない。
+try {
+  const photoRoutes = require("./routes/photos");
+  app.use("/api/photos", photoRoutes);
+  photoRoutes.startRecheck();
+} catch (e) {
+  console.warn("photo routes disabled:", e.message);
+}
+
 // Static frontend (index.html, register.html, submit.html, admin.html, assets/)
 app.use(express.static(path.join(__dirname, "..")));
 
