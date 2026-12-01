@@ -320,7 +320,6 @@
       </div>
       <div class="stall-actions">
         <button class="action-btn primary" data-action="directions">${t("directions")}</button>
-        <a class="action-btn" data-action="open" target="_blank" rel="noopener">Google Maps ↗</a>
       </div>
       <button class="detail-toggle" data-action="toggleDetail">${t("viewDetails")}</button>
       <div class="stall-detail" data-role="detail"></div>
@@ -337,17 +336,10 @@
     });
 
     const dirBtn = card.querySelector('[data-action="directions"]');
-    const openLink = card.querySelector('[data-action="open"]');
-    const gmapsUrl = buildGmapsUrl(r);
-    openLink.href = gmapsUrl;
-    openLink.addEventListener("click", () => trackEvent(r.id, "gmaps"));
 
     dirBtn.addEventListener("click", () => {
       trackEvent(r.id, "directions");
-      if (!state.userLoc || !state.map) {
-        window.open(gmapsUrl, "_blank");
-        return;
-      }
+      if (!state.userLoc || !state.map) return;
       // We don't call any routing API here (that's what keeps this free with
       // no usage limits) — instead we draw a straight preview line so the
       // person can see roughly where the place is and how far, then hand
@@ -383,7 +375,7 @@
       .then((full) => {
            const hoursHtml = `<div class="detail-row"><strong>${t("hours")}</strong>${full.hours ? escapeHtml(full.hours) : `<span style="color:var(--text-faint);">${t("noHours")}</span>`}</div>`;
         const websiteHtml = full.website
-          ? `<div class="detail-row"><a href="${escapeHtml(full.website)}" target="_blank" rel="noopener" style="color:var(--accent-mint);">${t("visitWebsite")} ↗</a></div>`
+          ? `<div class="detail-row">${escapeHtml(full.website)}</div>`
           : "";
         const menuItems = full.menu_highlights || [];
         const menuHtml = `<div class="detail-row"><strong>${t("menuHighlightsShort")}</strong>${
@@ -466,20 +458,6 @@
       .catch(() => {
         detailEl.innerHTML = `<div class="detail-row">${t("noHours")}</div>`;
       });
-  }
-
-  const GMAPS_TRAVELMODE = { WALKING: "walking", DRIVING: "driving", TRANSIT: "transit" };
-
-  function buildGmapsUrl(r) {
-    const dest = `${r.lat},${r.lng}`;
-    const origin = state.userLoc ? `${state.userLoc.lat},${state.userLoc.lng}` : "";
-    const params = new URLSearchParams({
-      api: "1",
-      destination: dest,
-      travelmode: GMAPS_TRAVELMODE[state.travelMode] || "walking",
-    });
-    if (origin) params.set("origin", origin);
-    return `https://www.google.com/maps/dir/?${params.toString()}`;
   }
 
   function escapeHtml(str) {
