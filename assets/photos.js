@@ -134,6 +134,9 @@
               card.appendChild(im);
             }
             card.appendChild(el("div", null, s(p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending")));
+            if (p.status !== "approved" && (p.reason || p.pending_reason)) {
+              card.appendChild(el("div", { style: "color:#999;word-break:break-word;" }, "[" + (p.reason || p.pending_reason) + "]"));
+            }
             if (p.status !== "rejected") {
               var del = el("button", { type: "button", class: "action-btn" }, s("delete"));
               del.addEventListener("click", function () {
@@ -163,7 +166,9 @@
             .then(function (blob) { return upload(restaurantId, token, blob); })
             .then(function (r) {
               if (r.ok) {
-                results.push(r.body.status === "approved" ? s("doneApproved") : r.body.status === "rejected" ? s("doneRejected") : s("donePending"));
+                var base = r.body.status === "approved" ? s("doneApproved") : r.body.status === "rejected" ? s("doneRejected") : s("donePending");
+                var detail = r.body.status === "approved" ? "" : r.body.reason || r.body.pending_reason || "";
+                results.push(detail ? base + " [" + detail + "]" : base);
               } else if (r.body && r.body.error === "photo limit reached") {
                 results.push(s("limit"));
               } else {
