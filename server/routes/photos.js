@@ -11,7 +11,12 @@ const router = express.Router();
 
 const PI_API_BASE = "https://api.minepi.com/v2";
 const MAX_BYTES = 2 * 1024 * 1024; // 2MB(クライアントで縮小済みの想定)
-const MAX_PHOTOS_PER_RESTAURANT = 8;
+const MAX_PHOTOS_NORMAL = 4; // 通常掲載の上限
+const MAX_PHOTOS_SPONSOR = 10; // スポンサー掲載中の上限
+function photoLimit(r) {
+  const active = r && r.sponsored && r.sponsored_until && new Date(r.sponsored_until).getTime() > Date.now();
+  return active ? MAX_PHOTOS_SPONSOR : MAX_PHOTOS_NORMAL;
+}
 const MIN_SIDE = 200;
 const MAX_SIDE = 4096;
 const COLLECTION = "photos";
@@ -239,7 +244,7 @@ router.post("/:restaurantId", express.raw({ type: "image/jpeg", limit: MAX_BYTES
     }
     const c = await col();
     const count = await c.countDocuments({ restaurant_id: restaurant.id, status: { $ne: "rejected" } });
-    if (count >= MAX_PHOTOS_PER_RESTAURANT) return res.status(400).json({ error: "photo limit reached" });
+    if (count >= photoLimit(restaurant)) return res.status(400).json({ error: "photo limit reached" });
     const id = crypto.randomUUID();
     await c.insertOne({
       id,
@@ -265,11 +270,13 @@ router.post("/:restaurantId", express.raw({ type: "image/jpeg", limit: MAX_BYTES
 // GET /api/photos/restaurant/:id — public list of approved photos
 router.get("/restaurant/:id", async (req, res) => {
   try {
+    const rest = await db.getById(req.params.id);
+    if (!rest) return res.json({ photos: [] });
     const c = await col();
     const list = await c
       .find({ restaurant_id: req.params.id, status: "approved" }, { projection: { id: 1, category: 1 } })
       .sort({ created_at: 1 })
-      .limit(MAX_PHOTOS_PER_RESTAURANT)
+      .limit(photoLimit(rest))
       .toArray();
     res.json({ photos: list.map((p) => ({ id: p.id, category: p.category })) });
   } catch (err) {
@@ -282,12 +289,13 @@ router.get("/mine/:restaurantId", async (req, res) => {
   try {
     const username = await piUser(req);
     if (!username) return res.status(401).json({ error: "invalid Pi session" });
+    const rest = await db.getById(req.params.restaurantId);
     const c = await col();
     const list = await c
       .find({ restaurant_id: req.params.restaurantId, owner: username }, { projection: { id: 1, status: 1, pending_reason: 1, ai_reason: 1, created_at: 1 } })
       .sort({ created_at: 1 })
       .toArray();
-    res.json({ photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
+    res.json({ limit: photoLimit(rest), photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
   } catch (err) {
     res.status(502).json({ error: "failed" });
   }
@@ -366,9 +374,33 @@ async function recheckPending() {
     console.warn("photo recheck failed:", err.message);
   }
 }
+// 削除された店舗の写真を消す(店舗が存在しなくなった写真だけが対象)。
+async function removeOrphans() {
+  if (!process.env.MONGODB_URI) return;
+  try {
+    const c = await col();
+    const ids = await c.distinct("restaurant_id");
+    for (const id of ids) {
+      let r;
+      try {
+        r = await db.getById(id);
+      } catch (e) {
+        continue; // 確認できないときは消さない
+      }
+      if (r === null || r === undefined) {
+        const x = await c.deleteMany({ restaurant_id: id });
+        console.log("[photos] removed " + x.deletedCount + " orphan photo(s) of deleted listing " + id);
+      }
+    }
+  } catch (err) {
+    console.warn("photo orphan cleanup failed:", err.message);
+  }
+}
 function startRecheck() {
   setInterval(recheckPending, 10 * 60 * 1000).unref();
   setTimeout(recheckPending, 60 * 1000).unref();
+  setInterval(removeOrphans, 6 * 60 * 60 * 1000).unref();
+  setTimeout(removeOrphans, 45 * 1000).unref();
 }
 
 module.exports = router;
