@@ -76,6 +76,7 @@ function sanitizeRestaurant(input) {
     // Only http(s) links: blocks "javascript:" and similar schemes.
     website: "", // 外部リンクは保存しない(写真で紹介する方針)
     hours: cleanString(r.hours, 300),
+    closed_days: cleanString(r.closed_days, 60),
     menu_highlights: cleanStringList(r.menu_highlights, 30, 200),
     lat: Number.isFinite(lat) ? lat : null,
     lng: Number.isFinite(lng) ? lng : null,
