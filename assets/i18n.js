@@ -90,6 +90,9 @@ const DICT = {
     // richer venue info
        hours: "営業時間",
     hoursPlaceholder: "例: 月-金 11:00-22:00 / 土日祝 定休",
+    closedDays: "定休日(任意)",
+    closedDaysShort: "定休日",
+    closedDaysPlaceholder: "例: 毎週水曜・年末年始",
     visitWebsite: "ウェブサイトを見る",
     menuHighlights: "おすすめメニュー(任意)",
     menuHighlightsShort: "おすすめメニュー",
@@ -207,6 +210,9 @@ const DICT = {
     // richer venue info
       hours: "Opening hours",
     hoursPlaceholder: "e.g. Mon-Fri 11:00-22:00 / Closed weekends",
+    closedDays: "Closed days (optional)",
+    closedDaysShort: "Closed",
+    closedDaysPlaceholder: "e.g. Every Wednesday, New Year holidays",
     visitWebsite: "Visit website",
     menuHighlights: "Menu highlights (optional)",
     menuHighlightsShort: "Menu highlights",
