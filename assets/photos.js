@@ -56,10 +56,64 @@
       packFail: "Could not add checks",
       pendingLimit: "Waiting (daily check limit; will be checked tomorrow)",
     },
+    zh: {
+      title: "店铺照片(外观・店内・菜品)",
+      hint: "可上传外观、店内、菜品的照片(普通最多4张，赞助期间最多10张)。AI会自动审核，只有没有问题的照片才会公开。含有人脸、二维码、网址的照片，以及与菜品或店铺无关的照片不会公开并会被删除。AI审核每7天可免费15张(赞助期间30张；超出部分可用0.5π追加10张的额度)。",
+      choose: "选择照片(可多选)",
+      uploading: "上传中…",
+      approved: "已公开",
+      pending: "等待AI审核(未公开)",
+      rejected: "因不合适已被删除",
+      delete: "删除",
+      confirmDelete: "要删除这张照片吗？",
+      doneApproved: "已公开",
+      donePending: "已提交。AI审核完成后将公开",
+      doneRejected: "这张照片无法公开，已被删除",
+      limit: "已达到照片数量上限(普通4张，赞助期间10张)",
+      failed: "上传失败",
+      noPhotos: "还没有照片",
+      alt: "店铺照片",
+      quotaLine: "7天内的免费审核额度：剩余{n}张 / 追加额度：{c}张",
+      resetsOn: "(免费额度将在{d}恢复)",
+      dailyLimit: "7天内的免费额度已用完。可用0.5π追加10张的审核额度",
+      buyPack: "用0.5π追加10张审核额度",
+      packOk: "已追加审核额度",
+      packFail: "追加审核额度失败",
+      pendingLimit: "等待审核(已达今日审核上限，次日自动审核)",
+    },
+    "zh-TW": {
+      title: "店家照片(外觀・店內・餐點)",
+      hint: "可上傳外觀、店內、餐點的照片(一般最多4張，贊助期間最多10張)。AI會自動審核，只有沒有問題的照片才會公開。含有人臉、QR Code、網址的照片，以及與餐點或店家無關的照片不會公開並會被刪除。AI審核每7天可免費15張(贊助期間30張；超出部分可用0.5π追加10張的額度)。",
+      choose: "選擇照片(可多選)",
+      uploading: "上傳中…",
+      approved: "已公開",
+      pending: "等待AI審核(未公開)",
+      rejected: "因不適當已被刪除",
+      delete: "刪除",
+      confirmDelete: "要刪除這張照片嗎？",
+      doneApproved: "已公開",
+      donePending: "已送出。AI審核完成後將公開",
+      doneRejected: "這張照片無法公開，已被刪除",
+      limit: "已達照片數量上限(一般4張，贊助期間10張)",
+      failed: "上傳失敗",
+      noPhotos: "還沒有照片",
+      alt: "店家照片",
+      quotaLine: "7天內的免費審核額度：剩餘{n}張 / 追加額度：{c}張",
+      resetsOn: "(免費額度將在{d}恢復)",
+      dailyLimit: "7天內的免費額度已用完。可用0.5π追加10張的審核額度",
+      buyPack: "用0.5π追加10張審核額度",
+      packOk: "已追加審核額度",
+      packFail: "追加審核額度失敗",
+      pendingLimit: "等待審核(已達今日審核上限，隔天自動審核)",
+    },
   };
   function s(key) {
     var loc = typeof getLocale === "function" ? getLocale() : "ja";
-    return (STR[loc] || STR.ja)[key];
+    var chain = loc === "zh-TW" ? ["zh-TW", "zh", "en", "ja"] : loc === "zh" ? ["zh", "en", "ja"] : [loc, "ja"];
+    for (var i = 0; i < chain.length; i++) {
+      if (STR[chain[i]] && STR[chain[i]][key] != null) return STR[chain[i]][key];
+    }
+    return key;
   }
 
   // 画像を縮小してJPEGに再エンコード(これでEXIF/位置情報が消える)
