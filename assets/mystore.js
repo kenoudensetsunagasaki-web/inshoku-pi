@@ -199,7 +199,7 @@
         <div class="field">
           <label>${ja ? "お知らせ文(スポンサー限定・80文字まで)" : "Notice (sponsors only, up to 80 characters)"}</label>
           <input type="text" maxlength="80" data-role="editNotice" value="${escapeHtml(r.notice || "")}" ${isSponsored ? "" : "disabled"} placeholder="${ja ? "例: 本日のおすすめ / 臨時休業のお知らせ" : "e.g. Today's special / Temporary closure"}" />
-          <div class="stall-meta" style="font-size:12px;margin-top:4px;">${ja ? "URL・メール・電話番号は書けません。" + (isSponsored ? "" : "スポンサー掲載中のみ使えます。") : "No links, emails or phone numbers." + (isSponsored ? "" : " Available while sponsored.")}</div>
+          <div class="stall-meta" style="font-size:12px;margin-top:4px;">${ja ? "URLやメールアドレスは書けません(電話番号は書けます)。" + (isSponsored ? "" : "スポンサー掲載中のみ使えます。") : "No links or email addresses (phone numbers are OK)." + (isSponsored ? "" : " Available while sponsored.")}</div>
         </div>
         <div data-role="photoBox" style="margin-bottom:12px;"></div>
         <div class="stall-actions">
@@ -357,7 +357,7 @@
         .catch((err) => {
           editMsgEl.textContent =
             err && err.status === 400
-              ? ja ? "お知らせ文にURL・メール・電話番号は使えません。" : "The notice must not contain links, emails or phone numbers."
+              ? ja ? "お知らせ文にURLやメールアドレスは使えません。" : "The notice must not contain links or email addresses."
               : t("myStorePayError");
           editMsgEl.className = "status-msg show err";
         });
