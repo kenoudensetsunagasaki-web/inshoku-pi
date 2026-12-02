@@ -160,7 +160,7 @@ router.post("/test-payout", async (req, res) => {
         body: {
           payment: {
             amount: PAYOUT_AMOUNT_PI,
-            memo: "PiFood & PiDrinks A2U test",
+            memo: "Eats & Drinks Finder A2U test",
             metadata: { type: "a2u_test" },
             uid: user.uid,
           },
