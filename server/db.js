@@ -148,6 +148,7 @@ async function insert(restaurant) {
     votes: restaurant.votes || { up: 0, down: 0 },
     stats: restaurant.stats || { impressions: 0, directions_clicks: 0, gmaps_clicks: 0 },
     hours: restaurant.hours || "",
+    closed_days: restaurant.closed_days || "", // 定休日(自由記入、全店舗が登録可)
     menu_highlights: Array.isArray(restaurant.menu_highlights) ? restaurant.menu_highlights : [],
     reviews: Array.isArray(restaurant.reviews) ? restaurant.reviews : [],
     rating_avg: restaurant.rating_avg || 0,
@@ -344,6 +345,7 @@ const OWNER_EDITABLE_FIELDS = [
   "phone",
   "website",
   "hours",
+  "closed_days",
   "menu_highlights",
   "accepted_currencies",
   "lat",
@@ -360,6 +362,8 @@ async function updateOwnListing(id, username, patch) {
     if (field === "lat" || field === "lng") {
       const num = Number(patch[field]);
       if (!Number.isNaN(num)) safePatch[field] = num;
+    } else if (field === "closed_days") {
+      safePatch[field] = String(patch[field] || "").trim().slice(0, 60);
     } else if (field === "accepted_currencies") {
       safePatch[field] = Array.isArray(patch[field]) ? patch[field] : [];
     } else {
