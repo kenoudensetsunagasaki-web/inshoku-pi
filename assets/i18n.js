@@ -2,7 +2,7 @@
 // extending DICT with the same keys. Falls back to ja if a key is missing.
 const DICT = {
   ja: {
-    appName: "PiFood & PiDrinks",
+    appName: "Eats & Drinks Finder",
     tagline: "Piで払えるお店を探す",
     locateBtn: "現在地から探す",
     locating: "位置情報を取得中…",
@@ -141,7 +141,7 @@ const DICT = {
     legalNote: "",
   },
   en: {
-    appName: "PiFood & PiDrinks",
+    appName: "Eats & Drinks Finder",
     tagline: "Find places that take Pi",
     locateBtn: "Search near me",
     locating: "Getting your location…",
@@ -278,7 +278,7 @@ const DICT = {
     legalNote: "",
   },
   zh: {
-    appName: "PiFood & PiDrinks",
+    appName: "Eats & Drinks Finder",
     tagline: "查找可用 Pi 支付的店铺",
     locateBtn: "从当前位置搜索",
     locating: "正在获取位置信息…",
@@ -410,7 +410,7 @@ const DICT = {
     legalNote: "法律条款(利用规约与隐私政策)目前仅提供日语和英语版本。",
   },
   "zh-TW": {
-    appName: "PiFood & PiDrinks",
+    appName: "Eats & Drinks Finder",
     tagline: "尋找可用 Pi 付款的店家",
     locateBtn: "從目前位置搜尋",
     locating: "正在取得位置資訊…",
