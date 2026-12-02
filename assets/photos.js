@@ -8,7 +8,7 @@
   var STR = {
     ja: {
       title: "店舗の写真(外観・店内・料理)",
-      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。",
+      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。AI確認は1日15枚まで無料です(超えた分は0.5πで10枚分を追加できます)。",
       choose: "写真を選ぶ(複数可)",
       uploading: "送信中…",
       approved: "公開中",
@@ -23,10 +23,16 @@
       failed: "送信に失敗しました",
       noPhotos: "まだ写真がありません",
       alt: "店舗の写真",
+      quotaLine: "今日の無料確認枠:残り{n}枚 / 追加枠:{c}枚",
+      dailyLimit: "今日の無料枠を使い切りました。0.5πで10枚分の確認枠を追加できます",
+      buyPack: "0.5πで確認枠を10枚分追加",
+      packOk: "確認枠を追加しました",
+      packFail: "確認枠の追加に失敗しました",
+      pendingLimit: "確認待ち(本日の確認上限。翌日に自動確認)",
     },
     en: {
       title: "Store photos (exterior, interior, dishes)",
-      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted.",
+      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted. AI checks are free for up to 15 photos per day (add 10 more for 0.5π).",
       choose: "Choose photos (multiple)",
       uploading: "Uploading…",
       approved: "Published",
@@ -41,6 +47,12 @@
       failed: "Upload failed",
       noPhotos: "No photos yet",
       alt: "Store photo",
+      quotaLine: "Free checks left today: {n} / Extra checks: {c}",
+      dailyLimit: "You used today's free checks. Add 10 more for 0.5π",
+      buyPack: "Add 10 checks for 0.5π",
+      packOk: "Checks added",
+      packFail: "Could not add checks",
+      pendingLimit: "Waiting (daily check limit; will be checked tomorrow)",
     },
   };
   function s(key) {
@@ -108,7 +120,7 @@
   }
 
   // 店舗オーナー向けアップローダー(登録直後・マイ店舗で共通)
-  function renderUploader(container, restaurantId, token) {
+  function renderUploader(container, restaurantId, token, username) {
     container.innerHTML = "";
     var box = el("div", { class: "field" });
     box.appendChild(el("label", null, s("title")));
@@ -119,13 +131,62 @@
     box.appendChild(msg);
     var list = el("div", { style: "display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;" });
     box.appendChild(list);
+    var quotaEl = el("div", { class: "stall-meta", style: "margin-top:8px;font-size:12px;" });
+    box.insertBefore(quotaEl, list);
+    var buyBtn = el("button", { type: "button", class: "action-btn primary", style: "display:none;margin-top:8px;" });
+    box.insertBefore(buyBtn, list);
     container.appendChild(box);
+    buyBtn.addEventListener("click", buyPack);
+
+    function showBuy(show) {
+      buyBtn.textContent = s("buyPack");
+      buyBtn.style.display = show ? "inline-block" : "none";
+    }
+
+    function buyPack() {
+      if (!window.Pi || !username) {
+        msg.textContent = s("packFail");
+        return;
+      }
+      buyBtn.disabled = true;
+      Pi.createPayment(
+        { amount: 0.5, memo: "PiFood photo check pack (10)", metadata: { type: "photo_pack", username: username } },
+        {
+          onReadyForServerApproval: function (paymentId) {
+            fetch("/api/payments/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: paymentId }) });
+          },
+          onReadyForServerCompletion: function (paymentId, txid) {
+            fetch("/api/payments/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: paymentId, txid: txid }) })
+              .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+              .then(function (r) {
+                msg.textContent = r.ok ? s("packOk") : s("packFail");
+                buyBtn.disabled = false;
+                refresh();
+              })
+              .catch(function () {
+                msg.textContent = s("packFail");
+                buyBtn.disabled = false;
+              });
+          },
+          onCancel: function () { buyBtn.disabled = false; },
+          onError: function () {
+            msg.textContent = s("packFail");
+            buyBtn.disabled = false;
+          },
+        }
+      );
+    }
 
     function refresh() {
       fetch("/api/photos/mine/" + encodeURIComponent(restaurantId), { headers: { Authorization: "Bearer " + token } })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           list.innerHTML = "";
+          var qt = data && data.quota;
+          if (qt) {
+            quotaEl.textContent = s("quotaLine").replace("{n}", qt.free_left).replace("{c}", qt.credits);
+            showBuy(qt.free_left <= 0 && qt.credits <= 0);
+          }
           var photos = (data && data.photos) || [];
           photos.forEach(function (p) {
             var card = el("div", { style: "width:96px;font-size:11px;" });
@@ -133,8 +194,8 @@
               var im = el("img", { src: "/api/photos/file/" + p.id, alt: s("alt"), style: "width:96px;height:96px;object-fit:cover;border-radius:6px;display:block;" });
               card.appendChild(im);
             }
-            card.appendChild(el("div", null, s(p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : "pending")));
-            if (p.status !== "approved" && (p.reason || p.pending_reason)) {
+            card.appendChild(el("div", null, s(p.status === "approved" ? "approved" : p.status === "rejected" ? "rejected" : p.pending_reason === "daily_limit" ? "pendingLimit" : "pending")));
+            if (p.status !== "approved" && p.pending_reason !== "daily_limit" && (p.reason || p.pending_reason)) {
               card.appendChild(el("div", { style: "color:#999;word-break:break-word;" }, "[" + (p.reason || p.pending_reason) + "]"));
             }
             if (p.status !== "rejected") {
@@ -169,6 +230,9 @@
                 var base = r.body.status === "approved" ? s("doneApproved") : r.body.status === "rejected" ? s("doneRejected") : s("donePending");
                 var detail = r.body.status === "approved" ? "" : r.body.reason || r.body.pending_reason || "";
                 results.push(detail ? base + " [" + detail + "]" : base);
+              } else if (r.body && r.body.error === "daily limit") {
+                results.push(s("dailyLimit"));
+                showBuy(true);
               } else if (r.body && r.body.error === "photo limit reached") {
                 results.push(s("limit"));
               } else {
