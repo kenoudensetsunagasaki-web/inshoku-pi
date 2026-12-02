@@ -3,13 +3,7 @@
   "use strict";
 
   applyI18n();
-  const langToggle = document.getElementById("langToggle");
-  langToggle.textContent = getLocale() === "ja" ? "EN" : "日本語";
-  langToggle.addEventListener("click", () => {
-    setLocale(getLocale() === "ja" ? "en" : "ja");
-    applyI18n();
-    langToggle.textContent = getLocale() === "ja" ? "EN" : "日本語";
-  });
+  initLangSwitcher();
 
   let coords = null;
 
