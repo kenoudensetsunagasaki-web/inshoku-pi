@@ -119,8 +119,8 @@
       dailyBlock =
         '<div class="sponsor-perks">' +
         (ja
-          ? "スポンサー特典: 検索で上位表示・「おすすめ」表示・写真10枚・お知らせ文・AI確認枠30枚/日・詳細な統計"
-          : "Sponsor perks: top placement, Featured display, 10 photos, notice message, 30 free AI checks/day, detailed stats") +
+          ? "スポンサー特典: 検索で上位表示・「おすすめ」表示・写真10枚・お知らせ文・AI確認枠7日間で30枚・詳細な統計"
+          : "Sponsor perks: top placement, Featured display, 10 photos, notice message, 30 free AI checks per 7 days, detailed stats") +
         "</div>";
     }
 
