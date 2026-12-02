@@ -172,18 +172,83 @@ async function moderateWithClaude(jpegBuf, fetchImpl) {
 }
 
 // ---------- Mongo (own lazy client, isolated from db.js) ----------
-let clientPromise = null;
-async function col() {
-  if (!clientPromise) {
+let dbPromise = null;
+async function database() {
+  if (!dbPromise) {
     const client = new MongoClient(process.env.MONGODB_URI);
-    clientPromise = client.connect().then((c) => c.db(process.env.MONGODB_DB_NAME || "inshoku_pi").collection(COLLECTION));
+    dbPromise = client.connect().then((c) => c.db(process.env.MONGODB_DB_NAME || "inshoku_pi"));
   }
   try {
-    return await clientPromise;
+    return await dbPromise;
   } catch (e) {
-    clientPromise = null;
+    dbPromise = null;
     throw e;
   }
+}
+async function col() {
+  return (await database()).collection(COLLECTION);
+}
+async function quotaCol() {
+  return (await database()).collection("photo_quota");
+}
+async function globalCol() {
+  return (await database()).collection("photo_global");
+}
+
+// ---------- アップロード枠・AI確認の上限 ----------
+// 1アカウントあたり1日15枚まで無料。超えた分は、追加枠(0.5π=10枚分、期限なし)から使う。
+// アプリ全体では1日200枚までAI確認する。超えた写真は非公開のまま保留し、翌日に自動で確認する。
+const FREE_PER_DAY = parseInt(process.env.PHOTO_FREE_PER_DAY || "15", 10);
+const GLOBAL_DAILY_CHECKS = parseInt(process.env.PHOTO_DAILY_CHECK_LIMIT || "200", 10);
+const PACK_CHECKS = 10;
+const PACK_PRICE_PI = 0.5;
+
+function todayJst() {
+  return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+async function upsertIgnoreDup(c, filter, update) {
+  try {
+    await c.updateOne(filter, update, { upsert: true });
+  } catch (e) {
+    if (!e || e.code !== 11000) throw e;
+  }
+}
+// returns "free" | "paid" | null (null = 上限)
+async function takeUploadQuota(quota, username, today) {
+  await upsertIgnoreDup(quota, { _id: username }, { $setOnInsert: { credits: 0, day: today, used: 0 } });
+  await quota.updateOne({ _id: username, day: { $ne: today } }, { $set: { day: today, used: 0 } });
+  const free = await quota.updateOne({ _id: username, day: today, used: { $lt: FREE_PER_DAY } }, { $inc: { used: 1 } });
+  if (free.matchedCount === 1) return "free";
+  const paid = await quota.updateOne({ _id: username, credits: { $gt: 0 } }, { $inc: { credits: -1 } });
+  if (paid.matchedCount === 1) return "paid";
+  return null;
+}
+async function refundUploadQuota(quota, username, kind, today) {
+  if (kind === "free") await quota.updateOne({ _id: username, day: today, used: { $gt: 0 } }, { $inc: { used: -1 } });
+  else if (kind === "paid") await quota.updateOne({ _id: username }, { $inc: { credits: 1 } });
+}
+async function addCredits(username, n) {
+  const quota = await quotaCol();
+  await upsertIgnoreDup(quota, { _id: username }, { $setOnInsert: { day: todayJst(), used: 0, credits: 0 } });
+  await quota.updateOne({ _id: username }, { $inc: { credits: n } });
+}
+async function quotaStatus(username) {
+  const quota = await quotaCol();
+  const doc = await quota.findOne({ _id: username });
+  const today = todayJst();
+  const used = doc && doc.day === today ? doc.used || 0 : 0;
+  return { free_left: Math.max(0, FREE_PER_DAY - used), credits: (doc && doc.credits) || 0, free_per_day: FREE_PER_DAY, pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS };
+}
+// アプリ全体の1日のAI確認回数。取れたらtrue。
+async function takeGlobalCheck(gcol, today, limit) {
+  await upsertIgnoreDup(gcol, { _id: "global" }, { $setOnInsert: { day: today, checks: 0 } });
+  await gcol.updateOne({ _id: "global", day: { $ne: today } }, { $set: { day: today, checks: 0 } });
+  const r = await gcol.updateOne({ _id: "global", day: today, checks: { $lt: limit } }, { $inc: { checks: 1 } });
+  return r.matchedCount === 1;
+}
+async function globalExhausted(gcol, today, limit) {
+  const d = await gcol.findOne({ _id: "global" });
+  return !!(d && d.day === today && d.checks >= limit);
 }
 
 // ---------- Pi auth ----------
@@ -208,6 +273,13 @@ async function runModeration(photoId) {
   if (!doc || doc.status === "approved" || doc.status === "rejected") return doc;
   const buf = doc.data && doc.data.buffer ? Buffer.from(doc.data.buffer) : null;
   if (!buf) return doc;
+  if (process.env.ANTHROPIC_API_KEY) {
+    const allowed = await takeGlobalCheck(await globalCol(), todayJst(), GLOBAL_DAILY_CHECKS);
+    if (!allowed) {
+      await c.updateOne({ id: photoId }, { $set: { status: "pending", pending_reason: "daily_limit", checked_at: new Date().toISOString() } });
+      return c.findOne({ id: photoId }, { projection: { data: 0 } });
+    }
+  }
   const v = await moderateWithClaude(buf);
   const now = new Date().toISOString();
   if (v.error) {
@@ -245,7 +317,14 @@ router.post("/:restaurantId", express.raw({ type: "image/jpeg", limit: MAX_BYTES
     const c = await col();
     const count = await c.countDocuments({ restaurant_id: restaurant.id, status: { $ne: "rejected" } });
     if (count >= photoLimit(restaurant)) return res.status(400).json({ error: "photo limit reached" });
+    const today = todayJst();
+    const quota = await quotaCol();
+    const kind = await takeUploadQuota(quota, username, today);
+    if (!kind) {
+      return res.status(402).json({ error: "daily limit", pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS });
+    }
     const id = crypto.randomUUID();
+    try {
     await c.insertOne({
       id,
       restaurant_id: restaurant.id,
@@ -259,6 +338,10 @@ router.post("/:restaurantId", express.raw({ type: "image/jpeg", limit: MAX_BYTES
       attempts: 0,
       created_at: new Date().toISOString(),
     });
+    } catch (e) {
+      await refundUploadQuota(quota, username, kind, today).catch(() => {});
+      throw e;
+    }
     const result = await runModeration(id);
     res.status(201).json({ id, status: result ? result.status : "pending", reason: result && result.ai_reason ? result.ai_reason : "", pending_reason: result && result.pending_reason ? result.pending_reason : "" });
   } catch (err) {
@@ -295,7 +378,7 @@ router.get("/mine/:restaurantId", async (req, res) => {
       .find({ restaurant_id: req.params.restaurantId, owner: username }, { projection: { id: 1, status: 1, pending_reason: 1, ai_reason: 1, created_at: 1 } })
       .sort({ created_at: 1 })
       .toArray();
-    res.json({ limit: photoLimit(rest), photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
+    res.json({ limit: photoLimit(rest), quota: await quotaStatus(username).catch(() => null), photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
   } catch (err) {
     res.status(502).json({ error: "failed" });
   }
@@ -361,10 +444,11 @@ router.post("/admin/:id/approve", async (req, res) => {
 async function recheckPending() {
   if (!process.env.ANTHROPIC_API_KEY || !process.env.MONGODB_URI) return;
   try {
+    if (await globalExhausted(await globalCol(), todayJst(), GLOBAL_DAILY_CHECKS)) return;
     const c = await col();
     const list = await c
       .find(
-        { status: "pending", pending_reason: { $in: ["not_checked", "unconfigured", "network", /^api_/] }, attempts: { $lt: 50 } },
+        { status: "pending", pending_reason: { $in: ["not_checked", "unconfigured", "network", "daily_limit", /^api_/] }, attempts: { $lt: 50 } },
         { projection: { id: 1 } }
       )
       .limit(5)
@@ -405,4 +489,5 @@ function startRecheck() {
 
 module.exports = router;
 module.exports.startRecheck = startRecheck;
-module.exports._test = { sanitizeJpeg, parseVerdict, moderateWithClaude };
+module.exports.addCredits = addCredits;
+module.exports._test = { sanitizeJpeg, parseVerdict, moderateWithClaude, takeUploadQuota, takeGlobalCheck };
