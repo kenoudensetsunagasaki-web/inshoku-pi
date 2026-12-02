@@ -11,7 +11,7 @@ const SPONSOR_PERIOD_DAYS = 30;
 // Prices are fixed here, on the server. The amount the browser passes to
 // Pi.createPayment() is never trusted: every payment is re-fetched from
 // Pi's API and must match this table before we approve or complete it.
-const PRICES_PI = { new_listing: 1, renewal: 1, sponsor: 2 };
+const PRICES_PI = { new_listing: 1, renewal: 1, sponsor: 2, photo_pack: 0.5 };
 
 // Payment IDs this process has already finalized (extra guard against a
 // double "complete" request creating two effects; Pi's own
@@ -106,6 +106,20 @@ async function applyPaymentEffect(payment, txid) {
       listing_expires_at: new Date(Date.now() + LISTING_PERIOD_DAYS * 24 * 60 * 60 * 1000).toISOString(),
     });
     return { status: 200, body: { id: record.id } };
+  }
+
+  // 写真のAI確認枠(0.5π = 10枚分、期限なし)
+  if (type === "photo_pack") {
+    const username = cleanString(payment.metadata.username, 100);
+    if (!username) return { status: 400, body: { error: "username is required" } };
+    let photos;
+    try {
+      photos = require("./photos");
+    } catch (e) {
+      return { status: 503, body: { error: "photo service unavailable" } };
+    }
+    await photos.addCredits(username, 10);
+    return { status: 200, body: { ok: true, credits_added: 10 } };
   }
 
   const restaurantId = payment.metadata.restaurantId;
