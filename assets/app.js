@@ -19,15 +19,8 @@
   // ---------- i18n / locale toggle ----------
   applyI18n();
   document.title = t("appName") + " — " + t("tagline");
-  const langToggle = document.getElementById("langToggle");
-  function refreshLangBtn() {
-    langToggle.textContent = getLocale() === "ja" ? "EN" : "日本語";
-  }
-  refreshLangBtn();
-  langToggle.addEventListener("click", () => {
-    setLocale(getLocale() === "ja" ? "en" : "ja");
-    applyI18n();
-    refreshLangBtn();
+  initLangSwitcher(() => {
+    document.title = t("appName") + " — " + t("tagline");
     renderResults(lastResults);
   });
 
@@ -307,7 +300,7 @@
       : "";
 
     card.innerHTML = `
-      ${isSponsored ? '<div class="sponsor-ribbon">' + (getLocale() === "ja" ? "おすすめ" : "Featured") + "</div>" : ""}
+      ${isSponsored ? '<div class="sponsor-ribbon">' + t("featured") + "</div>" : ""}
       <div class="stall-top">
         <div>
           <div class="stall-name">${isSponsored ? '<span style="color:var(--accent-lantern);font-size:11px;font-weight:700;margin-right:4px;">PR</span>' : ""}${escapeHtml(r.name)}</div>
