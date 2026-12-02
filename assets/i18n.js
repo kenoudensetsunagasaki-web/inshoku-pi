@@ -122,6 +122,20 @@ const DICT = {
     freeRegistrationBanner: "現在Testnet期間中のため、Pi決済不要で無料で店舗登録できます。Mainnet移行後は通常の掲載料(1π/月)が必要になります。",
     payAndListFree: "無料で登録する",
     myStoreFreeCampaign: "テストネット無料掲載中(期限なし)",
+    featured: "おすすめ",
+    dailyStatsTitle: "詳細な統計(直近14日)",
+    viewsLabel: "表示",
+    directionsLabel: "道案内",
+    sponsorPerksLine: "スポンサー特典: 検索で上位表示・「おすすめ」表示・写真10枚・お知らせ文・AI確認枠7日間で30枚・詳細な統計",
+    noticeLabel: "お知らせ文(スポンサー限定・80文字まで)",
+    noticePlaceholder: "例: 本日のおすすめ / 臨時休業のお知らせ",
+    noticeHint: "URLやメールアドレスは書けません(電話番号は書けます)。",
+    noticeSponsorOnly: "スポンサー掲載中のみ使えます。",
+    noticeBadError: "お知らせ文にURLやメールアドレスは使えません。",
+    regFeeNote1: "毎月自動で引き落とされるわけではありません。期限が近づいたら「",
+    regFeeNote2: "」ページから更新してください(更新を忘れると掲載は非表示になります)。",
+    cuisinePlaceholder: "例: 和食 / Ramen / Tacos",
+    legalNote: "",
   },
   en: {
     appName: "PiFood & PiDrinks",
@@ -242,24 +256,346 @@ const DICT = {
     freeRegistrationBanner: "Free registration during the Testnet period — no Pi payment needed. The usual listing fee (1π/month) applies once we move to Mainnet.",
     payAndListFree: "Register for free",
     myStoreFreeCampaign: "Free Testnet listing (no expiry)",
+    featured: "Featured",
+    dailyStatsTitle: "Detailed stats (last 14 days)",
+    viewsLabel: "Views",
+    directionsLabel: "Directions",
+    sponsorPerksLine: "Sponsor perks: top placement, Featured display, 10 photos, notice message, 30 free AI checks per 7 days, detailed stats",
+    noticeLabel: "Notice (sponsors only, up to 80 characters)",
+    noticePlaceholder: "e.g. Today's special / Temporary closure",
+    noticeHint: "No links or email addresses (phone numbers are OK).",
+    noticeSponsorOnly: "Available while sponsored.",
+    noticeBadError: "The notice must not contain links or email addresses.",
+    regFeeNote1: "Fees are not charged automatically. When your listing is about to expire, renew it from the \"",
+    regFeeNote2: "\" page (an unrenewed listing is hidden from search).",
+    cuisinePlaceholder: "e.g. Japanese / Ramen / Tacos",
+    legalNote: "",
+  },
+  zh: {
+    appName: "PiFood & PiDrinks",
+    tagline: "查找可用 Pi 支付的店铺",
+    locateBtn: "从当前位置搜索",
+    locating: "正在获取位置信息…",
+    radius: "搜索范围",
+    radiusUnlimited: "不限",
+    all: "全部",
+    verifiedOnly: "仅显示已确认",
+    resultsFound: "个结果",
+    noResults: "附近暂无登记的店铺",
+    noResultsSub: "欢迎通过“提供信息”或“店铺登记”帮助我们增加店铺",
+    tierAdmin: "运营方已确认",
+    tierSelf: "自行申报(已付费)",
+    tierCommunity: "社区投稿",
+    tierExternal: "外部数据导入",
+    directions: "在地图上查看",
+    details: "详情",
+    travelWalk: "步行",
+    travelDrive: "驾车",
+    travelTransit: "公共交通",
+    navSearch: "搜索",
+    navSubmit: "提供信息",
+    navRegister: "店铺登记",
+    navMyStore: "我的店铺",
+    piSignIn: "使用 Pi 登录",
+    piSignedIn: "已登录",
+    away: "外",
+    regTitle: "登记店铺",
+    regSubtitle: "通过 Pi 支付提交店铺登记。付款后，将以“自行申报(已付费)”标识立即上线。若运营方无法确认内容，可能会下架。",
+    storeName: "店铺名称",
+    storeNameEn: "店铺名称(英文，选填)",
+    address: "地址",
+    cuisine: "菜系类别",
+    phone: "电话号码(选填)",
+    website: "网站(选填)",
+    currencies: "接受的支付方式",
+    useMyLocation: "使用当前位置坐标",
+    coordsCaptured: "已获取坐标",
+    coordinates: "经纬度",
+    geocodeFromAddress: "根据地址获取坐标",
+    geocoding: "获取中…",
+    geocodeError: "无法根据地址获取坐标。请直接点击地图指定位置。",
+    coordsRequired: "请点击地图指定店铺位置。",
+    mapTapHint: "请点击地图或拖动图钉，指定准确位置。",
+    listingFee: "登记费",
+    payAndList: "付款并登记",
+    processingPayment: "正在处理付款…",
+    regSuccess: "登记完成。您可以在搜索页面查看。",
+    regError: "登记失败。请稍后重试。",
+    piRequired: "请先在 Pi Browser 中登录，再进行登记。",
+    subTitle: "提供信息",
+    subSubtitle: "无需付款。如果您发现可用 Pi 支付的店铺，请告诉我们。经运营方或社区确认后将予以发布。",
+    observedCurrencies: "已确认的支付方式",
+    note: "备注(选填，例如如何得知)",
+    contact: "联系方式(选填，用于确认联系)",
+    submitBtn: "提交信息",
+    subSuccess: "谢谢！确认后将予以发布。",
+    subError: "提交失败。请稍后重试。",
+    required: "必填项",
+    selectAtLeastOne: "请至少选择一种支付方式",
+    myStoreTitle: "我的店铺",
+    myStoreSubtitle: "在此查看和管理您登记店铺的到期时间、排名提升和访问情况。",
+    myStoreError: "加载失败。请重新登录。",
+    myStoreNone: "尚无已登记的店铺",
+    myStoreExpired: "已过期(已从搜索中隐藏)",
+    myStoreDaysLeft: "还剩{n}天",
+    myStoreImpressions: "搜索展示次数",
+    myStoreDirectionsClicks: "地图查看次数",
+    myStoreGmapsClicks: "Google Maps 打开次数",
+    myStoreRenew: "续期({fee}π)",
+    myStoreBecomeSponsor: "升级为赞助展示",
+    myStoreExtendSponsor: "延长赞助期限",
+    myStorePaySuccess: "已生效。",
+    myStorePayError: "处理失败。请稍后重试。",
+    myStoreEditInfo: "编辑店铺信息",
+    myStoreEditSave: "保存",
+    myStoreEditCancel: "取消",
+    myStoreEditSuccess: "已更新。",
+    myStoreDelete: "取消登记",
+    myStoreDeleteConfirm: "确定要取消这家店铺的登记吗？此操作无法撤销。",
+    myStoreDeleteSuccess: "已取消登记。",
+    myStoreDeleteError: "取消失败。请稍后重试。",
+    hours: "营业时间",
+    hoursPlaceholder: "例：周一至周五 11:00-22:00 / 周末及节假日休息",
+    closedDays: "休息日(选填)",
+    closedDaysShort: "休息日",
+    closedDaysPlaceholder: "例：每周三、年末年初",
+    visitWebsite: "访问网站",
+    menuHighlights: "推荐菜品(选填)",
+    menuHighlightsShort: "推荐菜品",
+    menuHighlightsPlaceholder: "每行一个菜品。例：\n味噌拉面 - 900日元\n叉烧饭 - 700日元",
+    viewDetails: "查看详情",
+    hideDetails: "收起",
+    noHours: "暂无营业时间信息",
+    noMenu: "暂无菜单信息",
+    reviews: "评价",
+    reviewsCount: "条评价",
+    noReviews: "还没有评价。要不要来写第一条评价？",
+    writeReview: "发表评价",
+    yourRating: "评分",
+    yourComment: "评论(选填)",
+    yourName: "姓名(选填，可匿名)",
+    submitReview: "提交",
+    reviewSuccess: "评价已提交。谢谢！",
+    reviewError: "提交失败。请稍后重试。",
+    ratingRequired: "请选择评分",
+    anonymous: "匿名",
+    offlineBanner: "当前离线。显示的是最近一次获取的搜索结果。",
+    lowDataMode: "低速网络模式",
+    lowDataModeOn: "已隐藏地图以节省流量。",
+    freeRegistrationBanner: "目前为 Testnet 期间，无需 Pi 付款即可免费登记店铺。迁移至 Mainnet 后将收取常规登记费(1π/月)。",
+    payAndListFree: "免费登记",
+    myStoreFreeCampaign: "Testnet 免费登记中(无期限)",
+    featured: "推荐",
+    dailyStatsTitle: "详细统计(最近14天)",
+    viewsLabel: "展示",
+    directionsLabel: "导航",
+    sponsorPerksLine: "赞助权益：搜索靠前显示、“推荐”标识、10张照片、公告、每7天30次免费AI审核、详细统计",
+    noticeLabel: "公告(仅限赞助，最多80字)",
+    noticePlaceholder: "例：今日推荐 / 临时休业通知",
+    noticeHint: "不能填写网址或电子邮件地址(可以填写电话号码)。",
+    noticeSponsorOnly: "仅在赞助期间可用。",
+    noticeBadError: "公告中不能包含网址或电子邮件地址。",
+    regFeeNote1: "不会每月自动扣款。临近到期时，请到“",
+    regFeeNote2: "”页面续期(忘记续期，店铺将被隐藏)。",
+    cuisinePlaceholder: "例：日料 / 拉面 / 墨西哥卷饼",
+    legalNote: "法律条款(利用规约与隐私政策)目前仅提供日语和英语版本。",
+  },
+  "zh-TW": {
+    appName: "PiFood & PiDrinks",
+    tagline: "尋找可用 Pi 付款的店家",
+    locateBtn: "從目前位置搜尋",
+    locating: "正在取得位置資訊…",
+    radius: "搜尋範圍",
+    radiusUnlimited: "不限",
+    all: "全部",
+    verifiedOnly: "僅顯示已確認",
+    resultsFound: "個結果",
+    noResults: "附近尚無登錄的店家",
+    noResultsSub: "歡迎透過「提供資訊」或「店家登錄」協助我們增加店家",
+    tierAdmin: "營運方已確認",
+    tierSelf: "自行申報(已付費)",
+    tierCommunity: "社群投稿",
+    tierExternal: "外部資料匯入",
+    directions: "在地圖上查看",
+    details: "詳情",
+    travelWalk: "步行",
+    travelDrive: "開車",
+    travelTransit: "大眾運輸",
+    navSearch: "搜尋",
+    navSubmit: "提供資訊",
+    navRegister: "店家登錄",
+    navMyStore: "我的店家",
+    piSignIn: "使用 Pi 登入",
+    piSignedIn: "已登入",
+    away: "外",
+    regTitle: "登錄店家",
+    regSubtitle: "透過 Pi 付款提出店家登錄申請。付款後，將以「自行申報(已付費)」標章立即上線。若營運方無法確認內容，可能會下架。",
+    storeName: "店家名稱",
+    storeNameEn: "店家名稱(英文，選填)",
+    address: "地址",
+    cuisine: "料理類別",
+    phone: "電話號碼(選填)",
+    website: "網站(選填)",
+    currencies: "接受的付款方式",
+    useMyLocation: "使用目前位置座標",
+    coordsCaptured: "已取得座標",
+    coordinates: "經緯度",
+    geocodeFromAddress: "依地址取得座標",
+    geocoding: "取得中…",
+    geocodeError: "無法依地址取得座標。請直接點選地圖指定位置。",
+    coordsRequired: "請點選地圖指定店家位置。",
+    mapTapHint: "請點選地圖或拖曳圖釘，指定準確位置。",
+    listingFee: "登錄費",
+    payAndList: "付款並登錄",
+    processingPayment: "正在處理付款…",
+    regSuccess: "登錄完成。您可以在搜尋頁面查看。",
+    regError: "登錄失敗。請稍後再試。",
+    piRequired: "請先在 Pi Browser 中登入，再進行登錄。",
+    subTitle: "提供資訊",
+    subSubtitle: "無需付款。如果您發現可用 Pi 付款的店家，請告訴我們。經營運方或社群確認後將予以刊登。",
+    observedCurrencies: "已確認的付款方式",
+    note: "備註(選填，例如如何得知)",
+    contact: "聯絡方式(選填，用於確認聯絡)",
+    submitBtn: "送出資訊",
+    subSuccess: "謝謝！確認後將予以刊登。",
+    subError: "送出失敗。請稍後再試。",
+    required: "必填欄位",
+    selectAtLeastOne: "請至少選擇一種付款方式",
+    myStoreTitle: "我的店家",
+    myStoreSubtitle: "在此查看並管理您登錄店家的到期日、排名提升與瀏覽情況。",
+    myStoreError: "載入失敗。請重新登入。",
+    myStoreNone: "尚無已登錄的店家",
+    myStoreExpired: "已過期(已從搜尋中隱藏)",
+    myStoreDaysLeft: "還剩{n}天",
+    myStoreImpressions: "搜尋曝光次數",
+    myStoreDirectionsClicks: "地圖查看次數",
+    myStoreGmapsClicks: "Google Maps 開啟次數",
+    myStoreRenew: "續期({fee}π)",
+    myStoreBecomeSponsor: "升級為贊助刊登",
+    myStoreExtendSponsor: "延長贊助期限",
+    myStorePaySuccess: "已生效。",
+    myStorePayError: "處理失敗。請稍後再試。",
+    myStoreEditInfo: "編輯店家資訊",
+    myStoreEditSave: "儲存",
+    myStoreEditCancel: "取消",
+    myStoreEditSuccess: "已更新。",
+    myStoreDelete: "取消登錄",
+    myStoreDeleteConfirm: "確定要取消這家店家的登錄嗎？此操作無法復原。",
+    myStoreDeleteSuccess: "已取消登錄。",
+    myStoreDeleteError: "取消失敗。請稍後再試。",
+    hours: "營業時間",
+    hoursPlaceholder: "例：週一至週五 11:00-22:00 / 週末及假日公休",
+    closedDays: "公休日(選填)",
+    closedDaysShort: "公休日",
+    closedDaysPlaceholder: "例：每週三、年末年初",
+    visitWebsite: "前往網站",
+    menuHighlights: "推薦餐點(選填)",
+    menuHighlightsShort: "推薦餐點",
+    menuHighlightsPlaceholder: "每行一道餐點。例：\n味噌拉麵 - 900日圓\n叉燒飯 - 700日圓",
+    viewDetails: "查看詳情",
+    hideDetails: "收合",
+    noHours: "尚無營業時間資訊",
+    noMenu: "尚無菜單資訊",
+    reviews: "評價",
+    reviewsCount: "則評價",
+    noReviews: "還沒有評價。要不要來寫第一則評價？",
+    writeReview: "發表評價",
+    yourRating: "評分",
+    yourComment: "評論(選填)",
+    yourName: "姓名(選填，可匿名)",
+    submitReview: "送出",
+    reviewSuccess: "評價已送出。謝謝！",
+    reviewError: "送出失敗。請稍後再試。",
+    ratingRequired: "請選擇評分",
+    anonymous: "匿名",
+    offlineBanner: "目前離線。顯示的是最近一次取得的搜尋結果。",
+    lowDataMode: "低速網路模式",
+    lowDataModeOn: "已隱藏地圖以節省流量。",
+    freeRegistrationBanner: "目前為 Testnet 期間，無需 Pi 付款即可免費登錄店家。轉移至 Mainnet 後將收取一般登錄費(1π/月)。",
+    payAndListFree: "免費登錄",
+    myStoreFreeCampaign: "Testnet 免費登錄中(無期限)",
+    featured: "推薦",
+    dailyStatsTitle: "詳細統計(最近14天)",
+    viewsLabel: "曝光",
+    directionsLabel: "導航",
+    sponsorPerksLine: "贊助權益：搜尋優先顯示、「推薦」標章、10張照片、公告、每7天30次免費AI審核、詳細統計",
+    noticeLabel: "公告(僅限贊助，最多80字)",
+    noticePlaceholder: "例：今日推薦 / 臨時休業通知",
+    noticeHint: "不能填寫網址或電子郵件地址(可以填寫電話號碼)。",
+    noticeSponsorOnly: "僅在贊助期間可用。",
+    noticeBadError: "公告中不能包含網址或電子郵件地址。",
+    regFeeNote1: "不會每月自動扣款。接近到期時，請到「",
+    regFeeNote2: "」頁面續期(忘記續期，店家將被隱藏)。",
+    cuisinePlaceholder: "例：日式料理 / 拉麵 / 墨西哥捲餅",
+    legalNote: "法律條款(使用條款與隱私權政策)目前僅提供日文與英文版本。",
   },
 };
 
+// ---- ロケール(ja / en / zh=简体中文 / zh-TW=繁體中文)----
+const LOCALES = ["ja", "en", "zh", "zh-TW"];
+const LOCALE_NAMES = { ja: "日本語", en: "English", zh: "简体中文", "zh-TW": "繁體中文" };
+const HTML_LANG = { ja: "ja", en: "en", zh: "zh-Hans", "zh-TW": "zh-Hant" };
+
+function detectLocale() {
+  try {
+    const l = String((navigator.languages && navigator.languages[0]) || navigator.language || "ja").toLowerCase();
+    if (l.indexOf("ja") === 0) return "ja";
+    if (l.indexOf("zh") === 0) return /tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh";
+    return "en";
+  } catch (e) {
+    return "ja";
+  }
+}
 function getLocale() {
-  return localStorage.getItem("ip_locale") || "ja";
+  let v = null;
+  try {
+    v = localStorage.getItem("ip_locale");
+  } catch (e) {}
+  return LOCALES.indexOf(v) >= 0 ? v : detectLocale();
 }
 function setLocale(loc) {
-  localStorage.setItem("ip_locale", loc);
+  try {
+    localStorage.setItem("ip_locale", loc);
+  } catch (e) {}
 }
 function t(key) {
   const loc = getLocale();
-  return (DICT[loc] && DICT[loc][key]) || DICT.ja[key] || key;
+  const chain = loc === "zh-TW" ? ["zh-TW", "zh", "en", "ja"] : loc === "zh" ? ["zh", "en", "ja"] : [loc, "ja"];
+  for (let i = 0; i < chain.length; i++) {
+    const d = DICT[chain[i]];
+    if (d && d[key] != null) return d[key];
+  }
+  return key;
 }
 function applyI18n(root = document) {
+  document.documentElement.lang = HTML_LANG[getLocale()] || "ja";
   root.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.getAttribute("data-i18n"));
   });
   root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
   });
+}
+// 右上の言語ボタン(#langToggle)を4言語の選択メニューに置き換える。
+// 言語を変えたら、画面の文言を更新してから onChange を呼ぶ。
+function initLangSwitcher(onChange) {
+  const old = document.getElementById("langToggle");
+  if (!old) return;
+  const sel = document.createElement("select");
+  sel.id = "langToggle";
+  sel.className = "pill-btn lang-select";
+  sel.setAttribute("aria-label", "Language");
+  LOCALES.forEach((l) => {
+    const o = document.createElement("option");
+    o.value = l;
+    o.textContent = LOCALE_NAMES[l];
+    sel.appendChild(o);
+  });
+  sel.value = getLocale();
+  sel.addEventListener("change", () => {
+    setLocale(sel.value);
+    applyI18n(document);
+    if (onChange) onChange(sel.value);
+  });
+  old.replaceWith(sel);
 }
