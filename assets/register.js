@@ -162,7 +162,7 @@
     var step = document.getElementById("photoStep");
     if (!id || !step || !window.PiPhotos || !piAccessToken) return;
     step.style.display = "block";
-    window.PiPhotos.renderUploader(step, id, piAccessToken);
+    window.PiPhotos.renderUploader(step, id, piAccessToken, piUser && piUser.username);
     if (step.scrollIntoView) step.scrollIntoView();
   }
 
