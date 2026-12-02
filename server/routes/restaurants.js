@@ -41,7 +41,8 @@ setInterval(() => {
 // use this.
 function toPublic(r) {
   if (!r) return r;
-  const { email, contact, website, ...pub } = r; // website: 外部リンクは公開しない(Pi Mainnet方針)
+  const { email, contact, website, stats_daily, notice, ...pub } = r; // website: 外部リンクは公開しない(Pi Mainnet方針)
+  if (notice && db.isSponsorActive(r)) pub.notice = notice; // お知らせ文はスポンサー掲載中のみ公開
   return pub;
 }
 
@@ -85,7 +86,13 @@ router.get("/mine", async (req, res) => {
     if (!meRes.ok) return res.status(401).json({ error: "invalid Pi session" });
     const me = await meRes.json();
     const mine = await db.findBySubmitter(me.username);
-    res.json({ results: mine });
+    // 日別の詳細統計はスポンサー掲載中のみ返す
+    const results = mine.map((r) => {
+      const { stats_daily, ...rest } = r;
+      if (db.isSponsorActive(r)) rest.daily_stats = db.dailySeries(stats_daily, 14);
+      return rest;
+    });
+    res.json({ results });
   } catch (err) {
     console.error("mine lookup error:", err.message);
     res.status(502).json({ error: "failed to verify Pi session" });
@@ -143,6 +150,8 @@ router.patch("/mine/:id", async (req, res) => {
     if (!meRes.ok) return res.status(401).json({ error: "invalid Pi session" });
     const me = await meRes.json();
     const result = await db.updateOwnListing(req.params.id, me.username, req.body || {});
+    if (result === "not_sponsor") return res.status(403).json({ error: "sponsor only" });
+    if (result === "bad_notice") return res.status(400).json({ error: "notice must not contain links or contact info" });
     if (result === "forbidden") return res.status(403).json({ error: "not your listing" });
     if (!result) return res.status(404).json({ error: "not found" });
     res.json(result);
