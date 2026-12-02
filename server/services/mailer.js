@@ -42,12 +42,12 @@ async function sendExpiryReminder({ to, storeName, expiresAt }) {
   });
 
   await t.sendMail({
-    from: `"PiFood & PiDrinks" <${process.env.EMAIL_USER}>`,
+    from: `"Eats & Drinks Finder" <${process.env.EMAIL_USER}>`,
     to,
-    subject: `【PiFood & PiDrinks】「${storeName}」の掲載期限のお知らせ`,
+    subject: `【Eats & Drinks Finder】「${storeName}」の掲載期限のお知らせ`,
     text: `${storeName} 様
 
-いつもPiFood & PiDrinksをご利用いただきありがとうございます。
+いつもEats & Drinks Finderをご利用いただきありがとうございます。
 
 ご登録いただいている店舗「${storeName}」の掲載期限が ${dateStr} に迫っています。
 期限までに更新のお手続き(1π)をしていただかないと、掲載が検索結果から非表示になります。
@@ -57,7 +57,7 @@ ${APP_URL}/mystore.html
 
 このメールに心当たりがない場合は、お手数ですが破棄してください。
 
-PiFood & PiDrinks 運営`,
+Eats & Drinks Finder 運営`,
   });
 
   return true;
