@@ -249,7 +249,7 @@
       await Pi.createPayment(
         {
           amount: LISTING_FEE_PI,
-          memo: `Eats & Drinks Finder listing (1st month): ${restaurant.name}`,
+          memo: `飲食.Pi listing (1st month): ${restaurant.name}`,
           metadata: { type: "new_listing", restaurant },
         },
         {
