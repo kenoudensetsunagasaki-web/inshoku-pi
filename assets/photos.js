@@ -8,7 +8,7 @@
   var STR = {
     ja: {
       title: "店舗の写真(外観・店内・料理)",
-      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。AI確認は1日15枚まで無料です(超えた分は0.5πで10枚分を追加できます)。",
+      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。AI確認は1日15枚まで無料です(スポンサー掲載中は30枚。超えた分は0.5πで10枚分を追加できます)。",
       choose: "写真を選ぶ(複数可)",
       uploading: "送信中…",
       approved: "公開中",
@@ -32,7 +32,7 @@
     },
     en: {
       title: "Store photos (exterior, interior, dishes)",
-      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted. AI checks are free for up to 15 photos per day (add 10 more for 0.5π).",
+      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted. AI checks are free for up to 15 photos per day (30 while sponsored; add 10 more for 0.5π).",
       choose: "Choose photos (multiple)",
       uploading: "Uploading…",
       approved: "Published",
