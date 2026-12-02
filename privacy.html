@@ -17,6 +17,7 @@
   </header>
 
   <div class="form-page legal-content">
+    <p class="updated" id="legalNote" hidden></p>
 
     <div class="lang-block" data-lang="ja">
       <h1>プライバシーポリシー</h1>
@@ -146,23 +147,21 @@
 <script>
   function refreshLegalLangUI() {
     var loc = getLocale();
+    var show = loc === "ja" ? "ja" : "en"; /* zh locales: legal text is shown in English */
     document.querySelectorAll(".lang-block").forEach(function (el) {
-      el.hidden = el.getAttribute("data-lang") !== loc;
+      el.hidden = el.getAttribute("data-lang") !== show;
     });
-    var btn = document.getElementById("langToggle");
-    if (btn) btn.textContent = loc === "ja" ? "EN" : "日本語";
+    var note = document.getElementById("legalNote");
+    if (note) {
+      var msg = (loc === "zh" || loc === "zh-TW") ? t("legalNote") : "";
+      note.textContent = msg;
+      note.hidden = !msg;
+    }
   }
   document.addEventListener("DOMContentLoaded", function () {
     applyI18n(document);
+    initLangSwitcher(refreshLegalLangUI);
     refreshLegalLangUI();
-    var btn = document.getElementById("langToggle");
-    if (btn) {
-      btn.addEventListener("click", function () {
-        setLocale(getLocale() === "ja" ? "en" : "ja");
-        applyI18n(document);
-        refreshLegalLangUI();
-      });
-    }
   });
 </script>
 </body>
