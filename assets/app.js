@@ -312,6 +312,7 @@
         <div>
           <div class="stall-name">${isSponsored ? '<span style="color:var(--accent-lantern);font-size:11px;font-weight:700;margin-right:4px;">PR</span>' : ""}${escapeHtml(r.name)}</div>
           <div class="stall-meta">${escapeHtml(r.cuisine || "")}${r.cuisine ? " · " : ""}${escapeHtml(r.address || "")}</div>
+          ${r.closed_days ? '<div class="stall-meta">' + t("closedDaysShort") + ": " + escapeHtml(r.closed_days) + "</div>" : ""}
           ${ratingSummary}
           ${isSponsored && r.notice ? '<div class="sponsor-notice">' + escapeHtml(r.notice) + "</div>" : ""}
         </div>
@@ -399,6 +400,7 @@
 
                detailEl.innerHTML = `
           ${hoursHtml}
+          ${full.closed_days ? '<div class="detail-row"><strong>' + t("closedDaysShort") + "</strong>" + escapeHtml(full.closed_days) + "</div>" : ""}
           ${menuHtml}
           <div class="detail-row"><strong>${t("reviews")} (${full.rating_count || 0})</strong></div>
           ${reviewListHtml}
