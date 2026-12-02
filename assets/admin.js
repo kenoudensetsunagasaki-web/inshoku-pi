@@ -19,6 +19,7 @@
     loadPending();
     loadAll();
     loadReviews();
+    loadPhotoUsage();
   }
 
   if (token) showPanel();
@@ -193,6 +194,63 @@
       })
       .catch(() => showStatus("追加に失敗しました", false));
   });
+
+  // ---- 写真AI確認の使用状況 ----
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  const REASON_LABEL = {
+    daily_limit: "本日の確認上限(翌日に自動確認)",
+    uncertain: "AIが判断できず(手動確認待ち)",
+    not_checked: "未確認",
+    unconfigured: "AI未設定",
+    network: "通信エラー",
+    unknown: "不明",
+  };
+  function loadPhotoUsage() {
+    const el = document.getElementById("photoUsage");
+    if (!el) return;
+    fetch("/api/photos/admin/usage", { headers: { "x-admin-token": token } })
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .then((d) => {
+        const left = Math.max(0, d.global.limit - d.global.checks);
+        const maxDay = Math.max(1, ...d.days.map((x) => x.checks));
+        const reasons = Object.keys(d.photos.pending_by_reason || {})
+          .map((k) => (REASON_LABEL[k] || k) + " " + d.photos.pending_by_reason[k] + "枚")
+          .join(" / ");
+        const rows = d.days
+          .slice()
+          .reverse()
+          .map(
+            (x) =>
+              '<div class="row"><span class="day">' + esc(x.day.slice(5).replace("-", "/")) + '</span><span class="bar" style="width:' +
+              Math.round((x.checks / maxDay) * 140) + 'px;"></span><span class="nums">' + x.checks + "回(公開" + x.approved + " / 削除" + x.rejected + " / 保留" + x.uncertain + " / エラー" + x.errors + ")</span></div>"
+          )
+          .join("");
+        const top = (d.accounts.top || [])
+          .map((t) => "<div>" + esc(t.username) + ": " + t.used + "枚使用(開始 " + esc(String(t.since).slice(5).replace("-", "/")) + ") / 追加枠 " + t.credits + "枚</div>")
+          .join("");
+        el.innerHTML =
+          '<div class="stall-card" data-tier="admin">' +
+          (d.anthropic_configured ? "" : '<div class="status-msg show err">ANTHROPIC_API_KEYが未設定のため、AI確認は動いていません。</div>') +
+          '<div class="stall-name">今日(日本時間 ' + esc(d.today) + ')のAI確認: ' + d.global.checks + " / " + d.global.limit + " 回(残り" + left + "回)</div>" +
+          '<div class="stall-meta">モデル: ' + esc(d.model) + "。上限に達すると、写真は非公開のまま保留され、翌日に自動で確認されます。</div>" +
+          '<div class="stall-meta" style="margin-top:8px;">直近14日の合計: <strong style="color:var(--text-primary);">' + d.total_checks_14d + "回</strong> / 費用の目安 約" + d.est_yen_14d + "円</div>" +
+          '<div class="daily-stats">' + rows + "</div>" +
+          '<div class="stall-meta" style="margin-top:12px;">写真の状況: 公開中 ' + d.photos.approved + "枚 / 確認待ち " + d.photos.pending + "枚 / 削除済み(記録のみ) " + d.photos.rejected + "枚</div>" +
+          (reasons ? '<div class="stall-meta">確認待ちの内訳: ' + esc(reasons) + "</div>" : "") +
+          '<div class="stall-meta">写真の保存容量: 約' + (d.storage_bytes / 1048576).toFixed(1) + "MB(MongoDB無料枠は512MBまで)</div>" +
+          '<div class="stall-meta" style="margin-top:8px;">無料枠: 7日間で ' + d.free.per_window + "枚(スポンサーは" + d.free.sponsor_per_window + "枚)。購入された未使用の追加枠: 合計 " + d.accounts.credits_outstanding + "枚(" + d.accounts.total + "アカウント)</div>" +
+          (top ? '<div class="stall-meta" style="margin-top:8px;"><strong style="color:var(--text-primary);">今の7日間で利用が多いアカウント</strong>' + top + "</div>" : "") +
+          "</div>";
+      })
+      .catch(() => {
+        el.innerHTML = '<div class="empty-state">使用状況を読み込めませんでした</div>';
+      });
+  }
 
   // ---- review moderation ----
   function loadReviews() {
