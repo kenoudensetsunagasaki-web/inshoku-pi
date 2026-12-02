@@ -206,6 +206,7 @@
       cuisine: document.getElementById("cuisine").value.trim(),
       phone: document.getElementById("phone").value.trim(),
       hours: document.getElementById("hours").value.trim(),
+      closed_days: document.getElementById("closedDays").value.trim(),
       menu_highlights: document
         .getElementById("menuHighlights")
         .value.split("\n")
