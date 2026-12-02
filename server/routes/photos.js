@@ -210,6 +210,17 @@ const GLOBAL_DAILY_CHECKS = parseInt(process.env.PHOTO_DAILY_CHECK_LIMIT || "200
 const PACK_CHECKS = 10;
 const PACK_PRICE_PI = 0.5;
 
+// 無料のAI確認枠は「7日間でN枚」。最初に使った日から7日間が1つの期間になる。
+const FREE_WINDOW_DAYS = 7;
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function windowCutoff(today) {
+  return addDays(today, -(FREE_WINDOW_DAYS - 1));
+}
+
 function todayJst() {
   return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
@@ -224,15 +235,16 @@ async function upsertIgnoreDup(c, filter, update) {
 async function takeUploadQuota(quota, username, today, perDay) {
   if (perDay == null) perDay = FREE_PER_DAY;
   await upsertIgnoreDup(quota, { _id: username }, { $setOnInsert: { credits: 0, day: today, used: 0 } });
-  await quota.updateOne({ _id: username, day: { $ne: today } }, { $set: { day: today, used: 0 } });
-  const free = await quota.updateOne({ _id: username, day: today, used: { $lt: perDay } }, { $inc: { used: 1 } });
+  const cutoff = windowCutoff(today);
+  await quota.updateOne({ _id: username, day: { $lt: cutoff } }, { $set: { day: today, used: 0 } });
+  const free = await quota.updateOne({ _id: username, day: { $gte: cutoff }, used: { $lt: perDay } }, { $inc: { used: 1 } });
   if (free.matchedCount === 1) return "free";
   const paid = await quota.updateOne({ _id: username, credits: { $gt: 0 } }, { $inc: { credits: -1 } });
   if (paid.matchedCount === 1) return "paid";
   return null;
 }
 async function refundUploadQuota(quota, username, kind, today) {
-  if (kind === "free") await quota.updateOne({ _id: username, day: today, used: { $gt: 0 } }, { $inc: { used: -1 } });
+  if (kind === "free") await quota.updateOne({ _id: username, day: { $gte: windowCutoff(today) }, used: { $gt: 0 } }, { $inc: { used: -1 } });
   else if (kind === "paid") await quota.updateOne({ _id: username }, { $inc: { credits: 1 } });
 }
 async function addCredits(username, n) {
@@ -245,8 +257,9 @@ async function quotaStatus(username, perDay) {
   const quota = await quotaCol();
   const doc = await quota.findOne({ _id: username });
   const today = todayJst();
-  const used = doc && doc.day === today ? doc.used || 0 : 0;
-  return { free_left: Math.max(0, perDay - used), credits: (doc && doc.credits) || 0, free_per_day: perDay, pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS };
+  const inWindow = !!(doc && doc.day >= windowCutoff(today));
+  const used = inWindow ? doc.used || 0 : 0;
+  return { free_left: Math.max(0, perDay - used), credits: (doc && doc.credits) || 0, free_per_day: perDay, window_days: FREE_WINDOW_DAYS, resets_on: inWindow ? addDays(doc.day, FREE_WINDOW_DAYS) : null, pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS };
 }
 // アプリ全体の1日のAI確認回数。取れたらtrue。
 async function takeGlobalCheck(gcol, today, limit) {
