@@ -93,9 +93,9 @@ async function pruneDailyStats() {
     await col.updateOne({ id: d.id }, { $unset: unset });
   }
 }
-// お知らせ文(スポンサー限定)。URL・メール・電話番号・QR等の外部誘導は不可(Pi Mainnet方針)
+// お知らせ文(スポンサー限定)。URL・メール・QR等の外部誘導は不可(Pi Mainnet方針)。電話番号は記載可。
 const NOTICE_MAX = 80;
-const NOTICE_FORBIDDEN = /https?:|www\.|:\/\/|@|[a-z0-9-]+\.(com|net|org|jp|io|me|co|info|biz|app|dev|ly|gl|be)\b|\d{2,4}-\d{2,4}-\d{3,4}|\d{10,11}|qr|line\s*id|ライン|ツイッター|インスタ/i;
+const NOTICE_FORBIDDEN = /https?:|www\.|:\/\/|@|[a-z0-9-]+\.(com|net|org|jp|io|me|co|info|biz|app|dev|ly|gl|be)\b|qr|line\s*id|ライン|ツイッター|インスタ/i;
 
 async function all() {
   return requireCollection().find({}).toArray();
