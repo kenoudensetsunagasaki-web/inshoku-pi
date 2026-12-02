@@ -13,7 +13,7 @@
   });
 
   const RENEWAL_FEE_PI = 1;
-  const SPONSOR_FEE_PI = 2;
+  const SPONSOR_FEE_PI = 3;
 
   const state = { accessToken: null, username: null };
 
