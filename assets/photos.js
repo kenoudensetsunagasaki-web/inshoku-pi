@@ -206,7 +206,7 @@
       }
       buyBtn.disabled = true;
       Pi.createPayment(
-        { amount: 0.5, memo: "PiFood photo check pack (10)", metadata: { type: "photo_pack", username: username } },
+        { amount: 0.5, memo: "Eats & Drinks Finder photo check pack (10)", metadata: { type: "photo_pack", username: username } },
         {
           onReadyForServerApproval: function (paymentId) {
             fetch("/api/payments/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: paymentId }) });
