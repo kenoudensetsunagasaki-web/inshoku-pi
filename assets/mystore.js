@@ -91,6 +91,38 @@
     const isFreeCampaignListing = r.source === "self_registered" && !r.listing_paid && r.listing_expires_at == null;
 
     const stats = r.stats || { impressions: 0, directions_clicks: 0, gmaps_clicks: 0 };
+    const ja = getLocale() === "ja";
+
+    // スポンサー特典: 日別の詳細統計(スポンサー掲載中のみ)。それ以外は特典の案内を表示。
+    let dailyBlock = "";
+    if (isSponsored) {
+      const days = Array.isArray(r.daily_stats) ? r.daily_stats : [];
+      const rows = days.slice(-7);
+      const max = Math.max(1, ...rows.map((x) => x.i));
+      const tot = (key) => days.reduce((s, x) => s + (x[key] || 0), 0);
+      dailyBlock =
+        '<div class="daily-stats"><div style="margin-bottom:4px;"><strong style="color:var(--text-primary);">' +
+        (ja ? "詳細な統計(直近14日)" : "Detailed stats (last 14 days)") +
+        "</strong> " +
+        (ja ? "表示 " : "Views ") + tot("i") + " / " + (ja ? "道案内 " : "Directions ") + tot("d") +
+        "</div>" +
+        rows
+          .map(
+            (x) =>
+              '<div class="row"><span class="day">' + x.day.slice(5).replace("-", "/") +
+              '</span><span class="bar" style="width:' + Math.round((x.i / max) * 120) + 'px;"></span><span class="nums">' +
+              x.i + (ja ? " 表示 · " : " views · ") + x.d + (ja ? " 道案内" : " directions") + "</span></div>"
+          )
+          .join("") +
+        "</div>";
+    } else {
+      dailyBlock =
+        '<div class="sponsor-perks">' +
+        (ja
+          ? "スポンサー特典: 検索で上位表示・「おすすめ」表示・写真10枚・お知らせ文・AI確認枠30枚/日・詳細な統計"
+          : "Sponsor perks: top placement, Featured display, 10 photos, notice message, 30 free AI checks/day, detailed stats") +
+        "</div>";
+    }
 
     const currencyCheckboxes = (CURRENCIES || [])
       .map((c) => {
@@ -115,6 +147,7 @@
         &nbsp;·&nbsp;
         ${t("myStoreDirectionsClicks")}: <strong style="color:var(--text-primary);">${stats.directions_clicks}</strong>
       </div>
+      ${dailyBlock}
       <div class="stall-actions">
         ${isFreeCampaignListing ? "" : `<button class="action-btn primary" data-action="renew">${t("myStoreRenew").replace("{fee}", RENEWAL_FEE_PI)}</button>`}
         <button class="action-btn" data-action="sponsor">${isSponsored ? t("myStoreExtendSponsor") : t("myStoreBecomeSponsor")}${" (" + SPONSOR_FEE_PI + "π)"}</button>
@@ -162,6 +195,11 @@
           <div data-role="editMap" style="height:220px;border-radius:8px;margin-top:8px;"></div>
           <div class="stall-meta" data-role="editCoordsPreview" style="margin-top:8px;"></div>
           <div class="stall-meta" style="margin-top:4px;font-size:12px;">${t("mapTapHint")}</div>
+        </div>
+        <div class="field">
+          <label>${ja ? "お知らせ文(スポンサー限定・80文字まで)" : "Notice (sponsors only, up to 80 characters)"}</label>
+          <input type="text" maxlength="80" data-role="editNotice" value="${escapeHtml(r.notice || "")}" ${isSponsored ? "" : "disabled"} placeholder="${ja ? "例: 本日のおすすめ / 臨時休業のお知らせ" : "e.g. Today's special / Temporary closure"}" />
+          <div class="stall-meta" style="font-size:12px;margin-top:4px;">${ja ? "URL・メール・電話番号は書けません。" + (isSponsored ? "" : "スポンサー掲載中のみ使えます。") : "No links, emails or phone numbers." + (isSponsored ? "" : " Available while sponsored.")}</div>
         </div>
         <div data-role="photoBox" style="margin-bottom:12px;"></div>
         <div class="stall-actions">
@@ -290,6 +328,7 @@
       }
 
       const patch = { name, name_en, address, cuisine, phone, hours, menu_highlights, accepted_currencies };
+      if (isSponsored) patch.notice = card.querySelector('[data-role="editNotice"]').value.trim();
       if (editCoords) {
         patch.lat = editCoords.lat;
         patch.lng = editCoords.lng;
@@ -304,15 +343,22 @@
         body: JSON.stringify(patch),
       })
         .then((res) => {
-          if (!res.ok) throw new Error("failed");
+          if (!res.ok) {
+            const err = new Error("failed");
+            err.status = res.status;
+            throw err;
+          }
           return res.json();
         })
         .then(() => {
           editMsgEl.textContent = t("myStoreEditSuccess");
           editMsgEl.className = "status-msg show ok";
         })
-        .catch(() => {
-          editMsgEl.textContent = t("myStorePayError");
+        .catch((err) => {
+          editMsgEl.textContent =
+            err && err.status === 400
+              ? ja ? "お知らせ文にURL・メール・電話番号は使えません。" : "The notice must not contain links, emails or phone numbers."
+              : t("myStorePayError");
           editMsgEl.className = "status-msg show err";
         });
     });
