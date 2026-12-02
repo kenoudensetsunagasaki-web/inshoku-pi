@@ -175,7 +175,7 @@
     `;
 
     // ---- edit panel toggle + Leaflet map (lazy-init, fixed on open) ----
-    if (window.PiPhotos) window.PiPhotos.renderUploader(card.querySelector('[data-role="photoBox"]'), r.id, state.accessToken);
+    if (window.PiPhotos) window.PiPhotos.renderUploader(card.querySelector('[data-role="photoBox"]'), r.id, state.accessToken, state.username);
     const editPanel = card.querySelector('[data-role="editPanel"]');
     const mapContainer = card.querySelector('[data-role="editMap"]');
     let editMap = null;
