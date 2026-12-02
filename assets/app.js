@@ -261,6 +261,20 @@
     return { css: "community", label: t("tierCommunity") };
   }
 
+  // 距離の表示: 1km未満はメートル(10m単位)、10km未満は小数1桁、それ以上は整数km
+  function fmtDist(km) {
+    if (km == null || isNaN(km)) return "";
+    if (km < 0.05) return "< 50 m";
+    if (km < 1) return Math.round((km * 1000) / 10) * 10 + " m";
+    if (km < 10) return km.toFixed(1) + " km";
+    return Math.round(km) + " km";
+  }
+  function walkMinutes(km) {
+    if (km == null || isNaN(km)) return null;
+    const m = Math.max(1, Math.round((km * 1000) / 80)); // 徒歩 分速80m
+    return m <= 60 ? m : null;
+  }
+
   function renderResults(list) {
     const el = document.getElementById("results");
     const countEl = document.getElementById("resultsCount");
@@ -278,7 +292,17 @@
       return;
     }
     el.innerHTML = "";
-    list.forEach((r) => el.appendChild(buildCard(r)));
+    // スポンサー掲載中を上に、その中・それ以外はそれぞれ近い順に並べる
+    const nowMs = Date.now();
+    const isSp = (x) => x.sponsored && x.sponsored_until && new Date(x.sponsored_until).getTime() > nowMs;
+    const sorted = list.slice().sort((a, b) => {
+      const sa = isSp(a) ? 0 : 1, sb = isSp(b) ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      const da = a.distance_km == null ? Infinity : a.distance_km;
+      const db = b.distance_km == null ? Infinity : b.distance_km;
+      return da - db;
+    });
+    sorted.forEach((r) => el.appendChild(buildCard(r)));
   }
 
   function buildCard(r) {
@@ -309,7 +333,7 @@
           ${ratingSummary}
           ${isSponsored && r.notice ? '<div class="sponsor-notice">' + escapeHtml(r.notice) + "</div>" : ""}
         </div>
-        <div class="stall-dist">${r.distance_km != null ? r.distance_km.toFixed(1) + " km " + t("away") : ""}</div>
+        <div class="stall-dist">${r.distance_km != null ? '<span class="dist-num">' + fmtDist(r.distance_km) + '</span><span class="dist-away">' + t("away") + "</span>" : ""}</div>
       </div>
       <div class="badge-row">
         <span class="badge trust-${tier.css}">${tier.label}</span>
@@ -393,6 +417,7 @@
 
                detailEl.innerHTML = `
           ${hoursHtml}
+          ${r.distance_km != null ? '<div class="detail-row"><strong>' + t("distanceLabel") + "</strong>" + fmtDist(r.distance_km) + " " + t("away") + (walkMinutes(r.distance_km) ? " · " + t("walkApprox").replace("{n}", walkMinutes(r.distance_km)) : "") + "</div>" : ""}
           ${full.closed_days ? '<div class="detail-row"><strong>' + t("closedDaysShort") + "</strong>" + escapeHtml(full.closed_days) + "</div>" : ""}
           ${menuHtml}
           <div class="detail-row"><strong>${t("reviews")} (${full.rating_count || 0})</strong></div>
