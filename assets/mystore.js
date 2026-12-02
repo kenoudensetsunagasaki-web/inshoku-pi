@@ -3,12 +3,7 @@
   "use strict";
 
   applyI18n();
-  const langToggle = document.getElementById("langToggle");
-  langToggle.textContent = getLocale() === "ja" ? "EN" : "日本語";
-  langToggle.addEventListener("click", () => {
-    setLocale(getLocale() === "ja" ? "en" : "ja");
-    applyI18n();
-    langToggle.textContent = getLocale() === "ja" ? "EN" : "日本語";
+  initLangSwitcher(() => {
     if (state.accessToken) loadMine();
   });
 
@@ -91,8 +86,6 @@
     const isFreeCampaignListing = r.source === "self_registered" && !r.listing_paid && r.listing_expires_at == null;
 
     const stats = r.stats || { impressions: 0, directions_clicks: 0, gmaps_clicks: 0 };
-    const ja = getLocale() === "ja";
-
     // スポンサー特典: 日別の詳細統計(スポンサー掲載中のみ)。それ以外は特典の案内を表示。
     let dailyBlock = "";
     if (isSponsored) {
@@ -102,26 +95,18 @@
       const tot = (key) => days.reduce((s, x) => s + (x[key] || 0), 0);
       dailyBlock =
         '<div class="daily-stats"><div style="margin-bottom:4px;"><strong style="color:var(--text-primary);">' +
-        (ja ? "詳細な統計(直近14日)" : "Detailed stats (last 14 days)") +
-        "</strong> " +
-        (ja ? "表示 " : "Views ") + tot("i") + " / " + (ja ? "道案内 " : "Directions ") + tot("d") +
-        "</div>" +
+        t("dailyStatsTitle") + "</strong> " + t("viewsLabel") + " " + tot("i") + " / " + t("directionsLabel") + " " + tot("d") + "</div>" +
         rows
           .map(
             (x) =>
               '<div class="row"><span class="day">' + x.day.slice(5).replace("-", "/") +
               '</span><span class="bar" style="width:' + Math.round((x.i / max) * 120) + 'px;"></span><span class="nums">' +
-              x.i + (ja ? " 表示 · " : " views · ") + x.d + (ja ? " 道案内" : " directions") + "</span></div>"
+              t("viewsLabel") + " " + x.i + " · " + t("directionsLabel") + " " + x.d + "</span></div>"
           )
           .join("") +
         "</div>";
     } else {
-      dailyBlock =
-        '<div class="sponsor-perks">' +
-        (ja
-          ? "スポンサー特典: 検索で上位表示・「おすすめ」表示・写真10枚・お知らせ文・AI確認枠7日間で30枚・詳細な統計"
-          : "Sponsor perks: top placement, Featured display, 10 photos, notice message, 30 free AI checks per 7 days, detailed stats") +
-        "</div>";
+      dailyBlock = '<div class="sponsor-perks">' + t("sponsorPerksLine") + "</div>";
     }
 
     const currencyCheckboxes = (CURRENCIES || [])
@@ -201,9 +186,9 @@
           <div class="stall-meta" style="margin-top:4px;font-size:12px;">${t("mapTapHint")}</div>
         </div>
         <div class="field">
-          <label>${ja ? "お知らせ文(スポンサー限定・80文字まで)" : "Notice (sponsors only, up to 80 characters)"}</label>
-          <input type="text" maxlength="80" data-role="editNotice" value="${escapeHtml(r.notice || "")}" ${isSponsored ? "" : "disabled"} placeholder="${ja ? "例: 本日のおすすめ / 臨時休業のお知らせ" : "e.g. Today's special / Temporary closure"}" />
-          <div class="stall-meta" style="font-size:12px;margin-top:4px;">${ja ? "URLやメールアドレスは書けません(電話番号は書けます)。" + (isSponsored ? "" : "スポンサー掲載中のみ使えます。") : "No links or email addresses (phone numbers are OK)." + (isSponsored ? "" : " Available while sponsored.")}</div>
+          <label>${t("noticeLabel")}</label>
+          <input type="text" maxlength="80" data-role="editNotice" value="${escapeHtml(r.notice || "")}" ${isSponsored ? "" : "disabled"} placeholder="${t("noticePlaceholder")}" />
+          <div class="stall-meta" style="font-size:12px;margin-top:4px;">${t("noticeHint")}${isSponsored ? "" : " " + t("noticeSponsorOnly")}</div>
         </div>
         <div data-role="photoBox" style="margin-bottom:12px;"></div>
         <div class="stall-actions">
@@ -361,9 +346,7 @@
         })
         .catch((err) => {
           editMsgEl.textContent =
-            err && err.status === 400
-              ? ja ? "お知らせ文にURLやメールアドレスは使えません。" : "The notice must not contain links or email addresses."
-              : t("myStorePayError");
+            err && err.status === 400 ? t("noticeBadError") : t("myStorePayError");
           editMsgEl.className = "status-msg show err";
         });
     });
