@@ -296,6 +296,7 @@
 
     const now = Date.now();
     const isSponsored = r.sponsored && r.sponsored_until && new Date(r.sponsored_until).getTime() > now;
+    if (isSponsored) card.classList.add("sponsored"); // スポンサー特典: 目立つ枠
 
     const currencyBadges = (r.accepted_currencies || [])
       .map((c) => `<span class="badge currency">${currencyLabel(c)}</span>`)
@@ -306,11 +307,13 @@
       : "";
 
     card.innerHTML = `
+      ${isSponsored ? '<div class="sponsor-ribbon">' + (getLocale() === "ja" ? "おすすめ" : "Featured") + "</div>" : ""}
       <div class="stall-top">
         <div>
           <div class="stall-name">${isSponsored ? '<span style="color:var(--accent-lantern);font-size:11px;font-weight:700;margin-right:4px;">PR</span>' : ""}${escapeHtml(r.name)}</div>
           <div class="stall-meta">${escapeHtml(r.cuisine || "")}${r.cuisine ? " · " : ""}${escapeHtml(r.address || "")}</div>
           ${ratingSummary}
+          ${isSponsored && r.notice ? '<div class="sponsor-notice">' + escapeHtml(r.notice) + "</div>" : ""}
         </div>
         <div class="stall-dist">${r.distance_km != null ? r.distance_km.toFixed(1) + " km " + t("away") : ""}</div>
       </div>
