@@ -196,12 +196,19 @@ async function quotaCol() {
 async function globalCol() {
   return (await database()).collection("photo_global");
 }
+// 日別のAI確認回数(管理画面の使用状況表示用)。_id = "YYYY-MM-DD"(日本時間)
+async function usageCol() {
+  return (await database()).collection("photo_usage");
+}
+async function recordUsage(day, key) {
+  await upsertIgnoreDup(await usageCol(), { _id: day }, { $inc: { checks: 1, [key]: 1 } });
+}
 
 // ---------- アップロード枠・AI確認の上限 ----------
-// 1アカウントあたり1日15枚まで無料。超えた分は、追加枠(0.5π=10枚分、期限なし)から使う。
+// 1アカウントあたり7日間で15枚まで無料(スポンサーは30枚)。超えた分は、追加枠(0.5π=10枚分、期限なし)から使う。
 // アプリ全体では1日200枚までAI確認する。超えた写真は非公開のまま保留し、翌日に自動で確認する。
 const FREE_PER_DAY = parseInt(process.env.PHOTO_FREE_PER_DAY || "15", 10);
-// スポンサー掲載中の店舗は無料のAI確認枠が1日30枚(通常15枚)
+// スポンサー掲載中の店舗は無料のAI確認枠が7日間で30枚(通常15枚)
 const SPONSOR_FREE_PER_DAY = parseInt(process.env.PHOTO_FREE_PER_DAY_SPONSOR || "30", 10);
 function freePerDay(r) {
   return isSponsorActive(r) ? SPONSOR_FREE_PER_DAY : FREE_PER_DAY;
@@ -303,6 +310,10 @@ async function runModeration(photoId) {
     }
   }
   const v = await moderateWithClaude(buf);
+  if (process.env.ANTHROPIC_API_KEY) {
+    const outcome = v.error ? "errors" : v.verdict === "approve" ? "approved" : v.verdict === "reject" ? "rejected" : "uncertain";
+    recordUsage(todayJst(), outcome).catch(() => {});
+  }
   const now = new Date().toISOString();
   if (v.error) {
     await c.updateOne({ id: photoId }, { $set: { status: "pending", pending_reason: v.error, checked_at: now }, $inc: { attempts: 1 } });
@@ -446,6 +457,62 @@ router.get("/admin/pending", async (req, res) => {
     const list = await c.find({ status: "pending" }, { projection: { data: 0 } }).sort({ created_at: 1 }).limit(100).toArray();
     res.json({ photos: list });
   } catch (err) {
+    res.status(502).json({ error: "failed" });
+  }
+});
+
+// GET /api/photos/admin/usage — admin: AI確認の使用状況(回数・費用の目安・写真の状況・利用の多いアカウント)
+router.get("/admin/usage", async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "unauthorized" });
+  try {
+    const today = todayJst();
+    const g = await globalCol();
+    const u = await usageCol();
+    const c = await col();
+    const q = await quotaCol();
+    const gdoc = await g.findOne({ _id: "global" });
+    const since = addDays(today, -13);
+    const rows = await u.find({ _id: { $gte: since } }).toArray();
+    const byDay = {};
+    rows.forEach((d) => { byDay[d._id] = d; });
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const k = addDays(today, -i);
+      const d = byDay[k] || {};
+      days.push({ day: k, checks: d.checks || 0, approved: d.approved || 0, rejected: d.rejected || 0, uncertain: d.uncertain || 0, errors: d.errors || 0 });
+    }
+    const total14 = days.reduce((s, d) => s + d.checks, 0);
+    const statusAgg = await c.aggregate([{ $group: { _id: { s: "$status", r: "$pending_reason" }, n: { $sum: 1 } } }]).toArray();
+    const photos = { approved: 0, pending: 0, rejected: 0, pending_by_reason: {} };
+    statusAgg.forEach((x) => {
+      if (x._id.s === "pending") {
+        photos.pending += x.n;
+        const r = x._id.r || "unknown";
+        photos.pending_by_reason[r] = (photos.pending_by_reason[r] || 0) + x.n;
+      } else if (photos[x._id.s] != null) photos[x._id.s] += x.n;
+    });
+    const storage = await c.aggregate([{ $group: { _id: null, bytes: { $sum: "$bytes" } } }]).toArray();
+    const credAgg = await q.aggregate([{ $group: { _id: null, credits: { $sum: "$credits" }, accounts: { $sum: 1 } } }]).toArray();
+    const top = await q.find({ day: { $gte: windowCutoff(today) }, used: { $gt: 0 } }).sort({ used: -1 }).limit(10).toArray();
+    res.json({
+      today,
+      anthropic_configured: !!process.env.ANTHROPIC_API_KEY,
+      model: process.env.ANTHROPIC_MODEL || "claude-haiku-4-5",
+      global: { checks: gdoc && gdoc.day === today ? gdoc.checks || 0 : 0, limit: GLOBAL_DAILY_CHECKS },
+      free: { per_window: FREE_PER_DAY, sponsor_per_window: SPONSOR_FREE_PER_DAY, window_days: FREE_WINDOW_DAYS },
+      days,
+      total_checks_14d: total14,
+      est_yen_14d: Math.round(total14 * 0.4 * 10) / 10,
+      photos,
+      storage_bytes: (storage[0] && storage[0].bytes) || 0,
+      accounts: {
+        total: (credAgg[0] && credAgg[0].accounts) || 0,
+        credits_outstanding: (credAgg[0] && credAgg[0].credits) || 0,
+        top: top.map((t) => ({ username: t._id, used: t.used || 0, since: t.day, credits: t.credits || 0 })),
+      },
+    });
+  } catch (err) {
+    console.error("usage error:", err.message);
     res.status(502).json({ error: "failed" });
   }
 });
