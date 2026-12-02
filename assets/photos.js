@@ -8,7 +8,7 @@
   var STR = {
     ja: {
       title: "店舗の写真(外観・店内・料理)",
-      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。AI確認は1日15枚まで無料です(スポンサー掲載中は30枚。超えた分は0.5πで10枚分を追加できます)。",
+      hint: "外観・店内・料理の写真を登録できます(通常は4枚まで、スポンサー掲載中は10枚まで)。AIが自動で確認し、問題のない写真だけが公開されます。人の顔・QRコード・URLが写った写真、料理や店舗と関係のない写真は公開されず削除されます。AI確認は7日間で15枚まで無料です(スポンサー掲載中は30枚。超えた分は0.5πで10枚分を追加できます)。",
       choose: "写真を選ぶ(複数可)",
       uploading: "送信中…",
       approved: "公開中",
@@ -23,8 +23,9 @@
       failed: "送信に失敗しました",
       noPhotos: "まだ写真がありません",
       alt: "店舗の写真",
-      quotaLine: "今日の無料確認枠:残り{n}枚 / 追加枠:{c}枚",
-      dailyLimit: "今日の無料枠を使い切りました。0.5πで10枚分の確認枠を追加できます",
+      quotaLine: "7日間の無料確認枠:残り{n}枚 / 追加枠:{c}枚",
+      resetsOn: "(無料枠は{d}に戻ります)",
+      dailyLimit: "7日間の無料枠を使い切りました。0.5πで10枚分の確認枠を追加できます",
       buyPack: "0.5πで確認枠を10枚分追加",
       packOk: "確認枠を追加しました",
       packFail: "確認枠の追加に失敗しました",
@@ -32,7 +33,7 @@
     },
     en: {
       title: "Store photos (exterior, interior, dishes)",
-      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted. AI checks are free for up to 15 photos per day (30 while sponsored; add 10 more for 0.5π).",
+      hint: "You can add photos (up to 4, or up to 10 while sponsored). An AI checks each photo automatically and only suitable photos are published. Photos showing people's faces, QR codes or URLs, or unrelated to the store or food are not published and are deleted. AI checks are free for up to 15 photos per 7 days (30 while sponsored; add 10 more for 0.5π).",
       choose: "Choose photos (multiple)",
       uploading: "Uploading…",
       approved: "Published",
@@ -47,8 +48,9 @@
       failed: "Upload failed",
       noPhotos: "No photos yet",
       alt: "Store photo",
-      quotaLine: "Free checks left today: {n} / Extra checks: {c}",
-      dailyLimit: "You used today's free checks. Add 10 more for 0.5π",
+      quotaLine: "Free checks left (7-day period): {n} / Extra checks: {c}",
+      resetsOn: " (free checks reset on {d})",
+      dailyLimit: "You used the free checks for this 7-day period. Add 10 more for 0.5π",
       buyPack: "Add 10 checks for 0.5π",
       packOk: "Checks added",
       packFail: "Could not add checks",
@@ -184,7 +186,7 @@
           list.innerHTML = "";
           var qt = data && data.quota;
           if (qt) {
-            quotaEl.textContent = s("quotaLine").replace("{n}", qt.free_left).replace("{c}", qt.credits);
+            quotaEl.textContent = s("quotaLine").replace("{n}", qt.free_left).replace("{c}", qt.credits) + (qt.resets_on && qt.free_left <= 0 ? s("resetsOn").replace("{d}", qt.resets_on.slice(5).replace("-", "/")) : "");
             showBuy(qt.free_left <= 0 && qt.credits <= 0);
           }
           var photos = (data && data.photos) || [];
