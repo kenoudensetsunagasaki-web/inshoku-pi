@@ -13,9 +13,11 @@ const PI_API_BASE = "https://api.minepi.com/v2";
 const MAX_BYTES = 2 * 1024 * 1024; // 2MB(クライアントで縮小済みの想定)
 const MAX_PHOTOS_NORMAL = 4; // 通常掲載の上限
 const MAX_PHOTOS_SPONSOR = 10; // スポンサー掲載中の上限
+function isSponsorActive(r) {
+  return !!(r && r.sponsored && r.sponsored_until && new Date(r.sponsored_until).getTime() > Date.now());
+}
 function photoLimit(r) {
-  const active = r && r.sponsored && r.sponsored_until && new Date(r.sponsored_until).getTime() > Date.now();
-  return active ? MAX_PHOTOS_SPONSOR : MAX_PHOTOS_NORMAL;
+  return isSponsorActive(r) ? MAX_PHOTOS_SPONSOR : MAX_PHOTOS_NORMAL;
 }
 const MIN_SIDE = 200;
 const MAX_SIDE = 4096;
@@ -199,6 +201,11 @@ async function globalCol() {
 // 1アカウントあたり1日15枚まで無料。超えた分は、追加枠(0.5π=10枚分、期限なし)から使う。
 // アプリ全体では1日200枚までAI確認する。超えた写真は非公開のまま保留し、翌日に自動で確認する。
 const FREE_PER_DAY = parseInt(process.env.PHOTO_FREE_PER_DAY || "15", 10);
+// スポンサー掲載中の店舗は無料のAI確認枠が1日30枚(通常15枚)
+const SPONSOR_FREE_PER_DAY = parseInt(process.env.PHOTO_FREE_PER_DAY_SPONSOR || "30", 10);
+function freePerDay(r) {
+  return isSponsorActive(r) ? SPONSOR_FREE_PER_DAY : FREE_PER_DAY;
+}
 const GLOBAL_DAILY_CHECKS = parseInt(process.env.PHOTO_DAILY_CHECK_LIMIT || "200", 10);
 const PACK_CHECKS = 10;
 const PACK_PRICE_PI = 0.5;
@@ -214,10 +221,11 @@ async function upsertIgnoreDup(c, filter, update) {
   }
 }
 // returns "free" | "paid" | null (null = 上限)
-async function takeUploadQuota(quota, username, today) {
+async function takeUploadQuota(quota, username, today, perDay) {
+  if (perDay == null) perDay = FREE_PER_DAY;
   await upsertIgnoreDup(quota, { _id: username }, { $setOnInsert: { credits: 0, day: today, used: 0 } });
   await quota.updateOne({ _id: username, day: { $ne: today } }, { $set: { day: today, used: 0 } });
-  const free = await quota.updateOne({ _id: username, day: today, used: { $lt: FREE_PER_DAY } }, { $inc: { used: 1 } });
+  const free = await quota.updateOne({ _id: username, day: today, used: { $lt: perDay } }, { $inc: { used: 1 } });
   if (free.matchedCount === 1) return "free";
   const paid = await quota.updateOne({ _id: username, credits: { $gt: 0 } }, { $inc: { credits: -1 } });
   if (paid.matchedCount === 1) return "paid";
@@ -232,12 +240,13 @@ async function addCredits(username, n) {
   await upsertIgnoreDup(quota, { _id: username }, { $setOnInsert: { day: todayJst(), used: 0, credits: 0 } });
   await quota.updateOne({ _id: username }, { $inc: { credits: n } });
 }
-async function quotaStatus(username) {
+async function quotaStatus(username, perDay) {
+  if (perDay == null) perDay = FREE_PER_DAY;
   const quota = await quotaCol();
   const doc = await quota.findOne({ _id: username });
   const today = todayJst();
   const used = doc && doc.day === today ? doc.used || 0 : 0;
-  return { free_left: Math.max(0, FREE_PER_DAY - used), credits: (doc && doc.credits) || 0, free_per_day: FREE_PER_DAY, pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS };
+  return { free_left: Math.max(0, perDay - used), credits: (doc && doc.credits) || 0, free_per_day: perDay, pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS };
 }
 // アプリ全体の1日のAI確認回数。取れたらtrue。
 async function takeGlobalCheck(gcol, today, limit) {
@@ -319,7 +328,7 @@ router.post("/:restaurantId", express.raw({ type: "image/jpeg", limit: MAX_BYTES
     if (count >= photoLimit(restaurant)) return res.status(400).json({ error: "photo limit reached" });
     const today = todayJst();
     const quota = await quotaCol();
-    const kind = await takeUploadQuota(quota, username, today);
+    const kind = await takeUploadQuota(quota, username, today, freePerDay(restaurant));
     if (!kind) {
       return res.status(402).json({ error: "daily limit", pack_price: PACK_PRICE_PI, pack_checks: PACK_CHECKS });
     }
@@ -378,7 +387,7 @@ router.get("/mine/:restaurantId", async (req, res) => {
       .find({ restaurant_id: req.params.restaurantId, owner: username }, { projection: { id: 1, status: 1, pending_reason: 1, ai_reason: 1, created_at: 1 } })
       .sort({ created_at: 1 })
       .toArray();
-    res.json({ limit: photoLimit(rest), quota: await quotaStatus(username).catch(() => null), photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
+    res.json({ limit: photoLimit(rest), quota: await quotaStatus(username, freePerDay(rest)).catch(() => null), photos: list.map((p) => ({ id: p.id, status: p.status, reason: p.ai_reason || "", pending_reason: p.pending_reason || "" })) });
   } catch (err) {
     res.status(502).json({ error: "failed" });
   }
