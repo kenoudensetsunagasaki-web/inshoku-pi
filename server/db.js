@@ -29,6 +29,10 @@ async function connect() {
   await client.connect();
   const db = client.db(MONGODB_DB_NAME);
   collection = db.collection(COLLECTION);
+  // 日別統計の古い日付を定期的に削除(保存量を一定に保つ)
+  const prune = () => pruneDailyStats().catch((e) => console.error("prune stats failed:", e.message));
+  setTimeout(prune, 30 * 1000).unref();
+  setInterval(prune, 12 * 60 * 60 * 1000).unref();
   return collection;
 }
 
@@ -58,6 +62,40 @@ function haversineKm(lat1, lng1, lat2, lng2) {
       Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+
+// ---- スポンサー特典の共通ヘルパー ----
+function isSponsorActive(r) {
+  return !!(r && r.sponsored && r.sponsored_until && new Date(r.sponsored_until).getTime() > Date.now());
+}
+function dayKeyJst(ms) {
+  return new Date(ms + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+// 日別統計(stats_daily: { "YYYY-MM-DD": { i: 表示, d: 道案内, g: 地図 } })から直近days日分の配列を作る
+function dailySeries(daily, days) {
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const key = dayKeyJst(Date.now() - i * 24 * 60 * 60 * 1000);
+    const v = (daily && daily[key]) || {};
+    out.push({ day: key, i: v.i || 0, d: v.d || 0, g: v.g || 0 });
+  }
+  return out;
+}
+const STATS_KEEP_DAYS = 35;
+async function pruneDailyStats() {
+  const col = requireCollection();
+  const cutoff = dayKeyJst(Date.now() - STATS_KEEP_DAYS * 24 * 60 * 60 * 1000);
+  const docs = await col.find({ stats_daily: { $exists: true } }, { projection: { id: 1, stats_daily: 1 } }).toArray();
+  for (const d of docs) {
+    const old = Object.keys(d.stats_daily || {}).filter((k) => k < cutoff);
+    if (old.length === 0) continue;
+    const unset = {};
+    old.forEach((k) => { unset["stats_daily." + k] = ""; });
+    await col.updateOne({ id: d.id }, { $unset: unset });
+  }
+}
+// お知らせ文(スポンサー限定)。URL・メール・電話番号・QR等の外部誘導は不可(Pi Mainnet方針)
+const NOTICE_MAX = 80;
+const NOTICE_FORBIDDEN = /https?:|www\.|:\/\/|@|[a-z0-9-]+\.(com|net|org|jp|io|me|co|info|biz|app|dev|ly|gl|be)\b|\d{2,4}-\d{2,4}-\d{3,4}|\d{10,11}|qr|line\s*id|ライン|ツイッター|インスタ/i;
 
 async function all() {
   return requireCollection().find({}).toArray();
@@ -161,7 +199,7 @@ async function search({ lat, lng, radiusKm, currencies, verifiedOnly }) {
 
   try {
     await Promise.all(
-      results.map((r) => col.updateOne({ id: r.id }, { $inc: { "stats.impressions": 1 } }))
+      results.map((r) => col.updateOne({ id: r.id }, { $inc: { "stats.impressions": 1, ["stats_daily." + dayKeyJst(now) + ".i"]: 1 } }))
     );
   } catch (err) {
     console.error("impression tracking failed:", err.message);
@@ -175,7 +213,10 @@ async function pending() {
 }
 
 async function incrementStat(id, field) {
-  await requireCollection().updateOne({ id }, { $inc: { [`stats.${field}`]: 1 } });
+  const short = { directions_clicks: "d", gmaps_clicks: "g" }[field];
+  const inc = { ["stats." + field]: 1 };
+  if (short) inc["stats_daily." + dayKeyJst(Date.now()) + "." + short] = 1;
+  await requireCollection().updateOne({ id }, { $inc: inc });
 }
 
 async function extendExpiry(id, days) {
@@ -325,6 +366,14 @@ async function updateOwnListing(id, username, patch) {
       safePatch[field] = patch[field];
     }
   });
+  if (patch.notice !== undefined) {
+    const n = String(patch.notice || "").normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, NOTICE_MAX);
+    if (n) {
+      if (!isSponsorActive(doc)) return "not_sponsor";
+      if (NOTICE_FORBIDDEN.test(n)) return "bad_notice";
+    }
+    safePatch.notice = n;
+  }
   await col.updateOne({ id }, { $set: { ...safePatch, updated_at: new Date().toISOString() } });
   return col.findOne({ id });
 }
@@ -372,4 +421,6 @@ module.exports = {
   adminDeleteListing,
   dueForExpiryReminder,
   markReminderSent,
+  isSponsorActive,
+  dailySeries,
 };
