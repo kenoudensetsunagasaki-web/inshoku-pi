@@ -264,6 +264,18 @@ button {
   color: var(--text-muted);
   white-space: nowrap;
   padding-top: 2px;
+  text-align: right;
+  line-height: 1.2;
+}
+.stall-dist .dist-num {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent-mint);
+}
+.stall-dist .dist-away {
+  display: block;
+  font-size: 11px;
 }
 
 .stall-meta {
