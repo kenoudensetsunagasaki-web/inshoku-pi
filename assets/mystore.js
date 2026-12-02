@@ -179,6 +179,10 @@
           <input type="text" data-role="editHours" value="${escapeHtml(r.hours || "")}" placeholder="${t("hoursPlaceholder")}" />
         </div>
         <div class="field">
+          <label>${t("closedDays")}</label>
+          <input type="text" maxlength="60" data-role="editClosedDays" value="${escapeHtml(r.closed_days || "")}" placeholder="${t("closedDaysPlaceholder")}" />
+        </div>
+        <div class="field">
           <label>${t("menuHighlights")}</label>
           <textarea data-role="editMenu" placeholder="${t("menuHighlightsPlaceholder")}">${escapeHtml((r.menu_highlights || []).join("\n"))}</textarea>
         </div>
@@ -309,6 +313,7 @@
       const cuisine = card.querySelector('[data-role="editCuisine"]').value.trim();
       const phone = card.querySelector('[data-role="editPhone"]').value.trim();
       const hours = card.querySelector('[data-role="editHours"]').value.trim();
+      const closed_days = card.querySelector('[data-role="editClosedDays"]').value.trim();
       const menu_highlights = card
         .querySelector('[data-role="editMenu"]')
         .value.split("\n")
@@ -327,7 +332,7 @@
         }
       }
 
-      const patch = { name, name_en, address, cuisine, phone, hours, menu_highlights, accepted_currencies };
+      const patch = { name, name_en, address, cuisine, phone, hours, closed_days, menu_highlights, accepted_currencies };
       if (isSponsored) patch.notice = card.querySelector('[data-role="editNotice"]').value.trim();
       if (editCoords) {
         patch.lat = editCoords.lat;
