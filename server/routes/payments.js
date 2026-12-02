@@ -11,7 +11,7 @@ const SPONSOR_PERIOD_DAYS = 30;
 // Prices are fixed here, on the server. The amount the browser passes to
 // Pi.createPayment() is never trusted: every payment is re-fetched from
 // Pi's API and must match this table before we approve or complete it.
-const PRICES_PI = { new_listing: 1, renewal: 1, sponsor: 2, photo_pack: 0.5 };
+const PRICES_PI = { new_listing: 1, renewal: 1, sponsor: 3, photo_pack: 0.5 };
 
 // Payment IDs this process has already finalized (extra guard against a
 // double "complete" request creating two effects; Pi's own
