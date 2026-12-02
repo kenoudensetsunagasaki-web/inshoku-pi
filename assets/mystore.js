@@ -381,11 +381,11 @@
     const renewBtn = card.querySelector('[data-action="renew"]');
     if (renewBtn) {
       renewBtn.addEventListener("click", () => {
-        payFor(r.id, "renewal", RENEWAL_FEE_PI, `飲食.Pi renewal: ${r.name}`, showMsg);
+        payFor(r.id, "renewal", RENEWAL_FEE_PI, `Eats & Drinks Finder renewal: ${r.name}`, showMsg);
       });
     }
     card.querySelector('[data-action="sponsor"]').addEventListener("click", () => {
-      payFor(r.id, "sponsor", SPONSOR_FEE_PI, `飲食.Pi sponsor: ${r.name}`, showMsg);
+      payFor(r.id, "sponsor", SPONSOR_FEE_PI, `Eats & Drinks Finder sponsor: ${r.name}`, showMsg);
     });
 
     return card;
