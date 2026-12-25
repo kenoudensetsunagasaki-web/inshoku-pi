@@ -32,7 +32,7 @@
   const grid = document.getElementById("currencyGrid");
   CURRENCIES.forEach((c) => {
     const label = document.createElement("label");
-    label.innerHTML = `<input type="checkbox" value="${c.code}" /> ${c.symbol} ${c.label}`;
+    label.innerHTML = `<input type="checkbox" value="${c.code}" checked /> ${c.symbol} ${c.label}`;
     grid.appendChild(label);
   });
 
